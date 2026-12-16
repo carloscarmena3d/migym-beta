@@ -802,6 +802,35 @@
     #timer-inputs-panel .picker-val { font-size: 1.7rem; }
     #timer-inputs-panel input[type="text"] { padding: 9px 12px; }
     #timer-inputs-panel > div > div:first-child, #timer-inputs-panel span[style*="font-size: 0.85rem"] { text-transform: uppercase; letter-spacing: 1.2px; font-size: 0.64rem !important; font-weight: 800; color: var(--text-dim); }
+    /* ===== Ronda 4 ===== */
+    /* Círculos de elegir (técnica, estado de hoy): borde en degradado como los bloques; al pulsar se rellenan */
+    .tech-dot-btn.dot-grey { --c: #8d99ae; } .tech-dot-btn.dot-green { --c: var(--green); } .tech-dot-btn.dot-yellow { --c: var(--yellow); } .tech-dot-btn.dot-red { --c: var(--red); }
+    .tech-dot-btn, .dc-dot { position: relative; border: none !important; opacity: 1 !important; background: color-mix(in srgb, var(--c) 9%, transparent) !important; box-shadow: none; }
+    .tech-dot-btn::after, .dc-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; padding: 2.5px; pointer-events: none;
+      background: linear-gradient(140deg, var(--c), color-mix(in srgb, var(--c) 30%, transparent) 55%, color-mix(in srgb, var(--c) 65%, transparent));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+    .tech-dot-btn.selected, .dc-dot.selected { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 80%, #000), var(--c) 45%, color-mix(in srgb, var(--c) 65%, #fff)) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent) !important; }
+    .tech-dot-btn.selected::after, .dc-dot.selected::after { content: none; }
+    /* Bolitas de color con degradado (calendario, resúmenes, colores de día) */
+    .gdot { background: linear-gradient(135deg, color-mix(in srgb, var(--dg) 80%, #000), var(--dg) 45%, color-mix(in srgb, var(--dg) 65%, #fff)) !important; box-shadow: 0 0 10px color-mix(in srgb, var(--dg) 45%, transparent); }
+    span[style*="border-radius:50%"][style*="background:"]:not(.gdot):not([style*="transparent"]):not([style*="var(--surface"]):not([style*="var(--card"]),
+    button[style*="border-radius:50%; background:#"], button[style*="border-radius:50%; background:rgb"] { background-image: linear-gradient(135deg, #00000038, #00000000 45%, #ffffff47) !important; }
+    /* Menú inferior: cristal transparente; Progreso rojo en déficit */
+    #bnav { background: linear-gradient(155deg, #ffffff10, #ffffff05) !important; backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
+    #bnav button.on.dn { color: var(--red); }
+    #bnav button.on.dn::before { background: #ff5d73; }
+    #bnav button.on.dn svg { filter: drop-shadow(0 0 4px #ff5d7366); }
+    /* Ventanas: mismo brillo en esquina que los bloques */
+    .modal-box { border-color: transparent !important; }
+    .modal-box::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: var(--lightborder);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+    /* Botones naranjas: siempre degradado y texto oscuro */
+    .btn[style*="var(--accent)"], button[style*="background:var(--accent)"], .btn-time-adj:active, #mini-timer.warning, .mini-inline.warning { background: var(--ag) !important; color: #1a0d06 !important; }
+    /* Día de entreno: grupo como título y sus ejercicios dentro */
+    .grp-h .grp-t { font-size: 0.9rem; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 1px; display: inline-flex; align-items: center; gap: 9px; }
+    .grp-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: linear-gradient(135deg, color-mix(in srgb, var(--gc) 80%, #000), var(--gc) 45%, color-mix(in srgb, var(--gc) 65%, #fff)); box-shadow: 0 0 8px var(--gc); }
+    #exercises-list .ex-drag-card { margin-left: 18px; }
+    #exercises-list .ex-drag-card::before { content: ""; position: absolute; left: -13px; top: -8px; bottom: -8px; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--gc, #ffffff) 45%, transparent); }
     /* ===== Ronda 3 ===== */
     .done-chk { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--ag); align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 10px rgba(255,138,91,0.35); margin-left: 6px; }
     .done-chk svg { width: 13px; height: 13px; }
@@ -970,7 +999,7 @@
             <span id="lbl-weight-title" style="font-size: 1.05rem; font-weight: bold;">
               Peso (kg)
             </span>
-            <span id="lbl-weight-up" class="hidden" onclick="event.stopPropagation(); showProgressionInfo();" role="button" aria-label="Toca para ver por qué toca subir peso" style="display:inline-flex; align-items:center; gap:3px; font-size:0.68rem; font-weight:800; color:var(--green); border:1px solid var(--green); border-radius:999px; padding:1px 7px; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Subir</span>
+            <span id="lbl-weight-up" class="tb tb-up hidden" onclick="event.stopPropagation(); showProgressionInfo();" role="button" aria-label="Toca para ver por qué toca subir peso" style="width:24px; height:24px; margin-left:2px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
             <span class="icon-gear" onclick="event.stopPropagation(); promptSelectStep();" aria-label="Cambiar salto de peso" style="cursor:pointer; display:inline-flex; align-items:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5c6b89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
           </div>
           <div style="display: flex; align-items: center;">
@@ -1465,7 +1494,7 @@
           <input type="number" id="calc-r" placeholder="Ej. 8" style="margin-top:2px;">
         </div>
       </div>
-      <button class="btn" style="background:var(--accent); color:#ffffff; font-weight:bold;" onclick="calculateRM()">Calcular RM</button>
+      <button class="btn" onclick="calculateRM()">Calcular RM</button>
       <div id="calc-result" style="margin-top: 15px; flex:1; overflow-y:auto; padding-right:2px;"></div>
       
     </div>
@@ -1478,7 +1507,7 @@
       <p id="last-backup-info" style="text-align:center; font-size:0.85rem; color:var(--text-dim); margin:0 0 14px;"></p>
       <p id="cloud-backup-info" style="text-align:center; font-size:0.85rem; color:var(--text-dim); margin:0 0 14px;"></p>
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <button class="btn" style="background:var(--accent); color:#ffffff; font-weight:bold; display:flex; align-items:center; justify-content:center;" onclick="cloudBackupNow(true)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><polyline points="16 16 12 12 8 16"></polyline><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path></svg><span>Guardar en la nube ahora</span></button>
+        <button class="btn" style="display:flex; align-items:center; justify-content:center;" onclick="cloudBackupNow(true)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><polyline points="16 16 12 12 8 16"></polyline><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path></svg><span>Guardar en la nube ahora</span></button>
         <button class="btn" style="background:var(--card-border); display:flex; align-items:center; justify-content:center;" onclick="openCloudVersions()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><polyline points="8 17 12 21 16 17"></polyline><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"></path></svg><span>Restaurar desde la nube</span></button>
         <button class="btn" style="background:var(--card-border); font-size:0.85rem; display:flex; align-items:center; justify-content:center;" onclick="cloudCopyKey()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg><span>Copiar mi clave de sincronización</span></button>
         <button class="btn" style="background:var(--card-border); font-size:0.85rem; display:flex; align-items:center; justify-content:center;" onclick="cloudChangeKey()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:6px; flex-shrink:0;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg><span>Usar otra clave (otro móvil)</span></button>
@@ -1557,7 +1586,7 @@
       <select id="merge-dst" style="width:100%; margin:4px 0 10px; padding:10px; background:var(--surface-1); color:var(--text); border:1px solid var(--card-border); border-radius:8px;"></select>
       <label style="font-size:0.8rem; color:var(--text-dim); font-weight:bold;">Número de la serie Bilbo en cada sesión</label>
       <input type="number" inputmode="numeric" id="merge-sbset" value="1" style="margin:4px 0 10px;">
-      <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; margin-bottom:14px;"><input type="checkbox" id="merge-routines" checked style="width:20px; height:20px; accent-color:var(--green);"> Cambiar también el ejercicio en mis rutinas y activar SB en esa serie</label>
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; margin-bottom:14px;"><input type="checkbox" id="merge-routines" checked style="width:20px; height:20px; accent-color:var(--accent);"> Cambiar también el ejercicio en mis rutinas y activar SB en esa serie</label>
       <button class="btn" onclick="doMergeBilbo()">Fusionar</button>
     </div>
   </div>
@@ -1642,15 +1671,15 @@
       </div>
       </div>
 
-      <label style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:12px; font-weight:bold; color:var(--green); font-size:0.9rem; cursor:pointer; user-select:none;">
-        <input type="checkbox" id="edit-ex-mod-iso-chk" onchange="toggleIsometricModeModal('edit-ex-mod', this.checked)" style="width:18px; height:18px; accent-color:var(--green);">
+      <label style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:12px; font-weight:bold; color:var(--accent); font-size:0.9rem; cursor:pointer; user-select:none;">
+        <input type="checkbox" id="edit-ex-mod-iso-chk" onchange="toggleIsometricModeModal('edit-ex-mod', this.checked)" style="width:18px; height:18px; accent-color:var(--accent);">
         Modo Isométrico / Tiempo
       </label>
 
       <!-- CAMPOS ESTÁNDAR -->
       <div id="edit-ex-mod-standard-fields">
         <div id="edit-ex-mod-setedit"></div>
-        <label id="edit-ex-mod-weighted-row" class="hidden" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface-1); border:1px solid var(--card-border); padding:10px 12px; border-radius:10px; margin-bottom:10px; font-weight:bold; font-size:0.9rem; cursor:pointer;"><span>Con lastre</span><input type="checkbox" id="edit-ex-mod-weighted-chk" style="width:20px; height:20px; accent-color:var(--green);"></label>
+        <label id="edit-ex-mod-weighted-row" class="hidden" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface-1); border:1px solid var(--card-border); padding:10px 12px; border-radius:10px; margin-bottom:10px; font-weight:bold; font-size:0.9rem; cursor:pointer;"><span>Con lastre</span><input type="checkbox" id="edit-ex-mod-weighted-chk" style="width:20px; height:20px; accent-color:var(--accent);"></label>
         <div id="edit-ex-mod-bar-row" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface-1); border:1px solid var(--card-border); padding:8px 12px; border-radius:10px; margin:10px 0 15px;">
           <span style="font-size:0.8rem; color:var(--text-dim); font-weight:bold;">Peso de la barra (kg)</span>
           <div style="display:flex; align-items:center; gap:6px;">
@@ -1724,8 +1753,8 @@
       <h2 style="margin-bottom:2px; ">Configurar</h2>
       <div style="text-align:center; color:var(--accent); font-weight:bold; font-size:1.05rem; margin-bottom:14px;" id="lbl-selected-ex-name">Ejercicio</div>
 
-      <label style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:12px; font-weight:bold; color:var(--green); font-size:0.9rem; cursor:pointer; user-select:none;">
-        <input type="checkbox" id="routine-mod-iso-chk" onchange="toggleIsometricModeModal('routine-mod', this.checked)" style="width:18px; height:18px; accent-color:var(--green);">
+      <label style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:12px; font-weight:bold; color:var(--accent); font-size:0.9rem; cursor:pointer; user-select:none;">
+        <input type="checkbox" id="routine-mod-iso-chk" onchange="toggleIsometricModeModal('routine-mod', this.checked)" style="width:18px; height:18px; accent-color:var(--accent);">
         Modo Isométrico / Tiempo
       </label>
 
@@ -1835,7 +1864,7 @@
       <div style="background:var(--surface-1); border:1px solid var(--card-border); padding:14px; border-radius:12px; margin-bottom:15px;">
         <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:bold; color:#fff; font-size:0.95rem; margin:0;">
           <span>Mostrar botones "Volver"</span>
-          <input type="checkbox" id="chk-show-back-buttons" onchange="toggleBackButtonsSetting(this.checked)" style="width:20px; height:20px; accent-color:var(--green); cursor:pointer;">
+          <input type="checkbox" id="chk-show-back-buttons" onchange="toggleBackButtonsSetting(this.checked)" style="width:20px; height:20px; accent-color:var(--accent); cursor:pointer;">
         </label>
       </div>
 
@@ -1843,7 +1872,7 @@
       <div style="background:var(--surface-1); border:1px solid var(--card-border); padding:14px; border-radius:12px; margin-bottom:15px;">
         <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:bold; color:#fff; font-size:0.95rem; margin:0;">
           <span>Modo oscuro</span>
-          <input type="checkbox" id="chk-amoled-mode" onchange="toggleAmoledModeSetting(this.checked)" style="width:20px; height:20px; accent-color:var(--green); cursor:pointer;">
+          <input type="checkbox" id="chk-amoled-mode" onchange="toggleAmoledModeSetting(this.checked)" style="width:20px; height:20px; accent-color:var(--accent); cursor:pointer;">
         </label>
       </div>
       <div class="set-row">
@@ -4208,7 +4237,7 @@
       const summary = DC_ROWS.map(r => {
         const v = c[r.key];
         const col = v ? colorsFor(r)[v - 1] : 'var(--card-border)';
-        return '<span style="width:8px; height:8px; border-radius:50%; background:' + col + '; display:inline-block;"></span>';
+        return '<span class="' + (v ? 'gdot' : '') + '" style="width:8px; height:8px; border-radius:50%; background:' + col + '; --dg:' + col + '; display:inline-block;"></span>';
       }).join('');
       let html = '<div class="card" style="--gc:var(--accent); padding:14px 16px;">'
         + '<div onclick="toggleDailyCheck()" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">'
@@ -4318,12 +4347,13 @@
           const bg = dc || (info ? info.color : 'var(--text-dim)');
           const fg = dc ? contrastText(dc) : (info ? info.textColor : '#fff');
           circle = 'background:' + bg + '; color:' + fg + '; font-weight:bold;';
+          circle += '--dg:' + bg + ';';
         } else {
           circle = 'color:' + (info ? info.color : (future ? 'var(--text-dim)' : 'var(--text)')) + ';' + (future ? 'opacity:0.5;' : '');
         }
         const ring = iso === calSel ? 'box-shadow:0 0 0 2px var(--text);' : (iso === today ? 'box-shadow:0 0 0 1px var(--text-dim);' : '');
         html += '<div onclick="wkCalSelect(\'' + iso + '\')" style="display:flex; flex-direction:column; align-items:center; padding:3px 0; cursor:pointer;">'
-          + '<div style="width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.9rem; ' + circle + ring + '">' + d + '</div></div>';
+          + '<div class="' + (sess ? 'gdot' : '') + '" style="width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.9rem; ' + circle + ring + '">' + d + '</div></div>';
       }
       html += '</div>';
 
@@ -4342,7 +4372,7 @@
         }).join('');
         html += '<div style="cursor:pointer; margin-top:6px;" onclick="this.querySelector(\'.wk-detail\').classList.toggle(\'hidden\')">'
           + '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">'
-          + '<div style="font-size:0.9rem; color:' + (getDayColorForWorkout(g) || 'var(--green)') + '; font-weight:bold;">' + (g.name || 'Entrenamiento') + wkChip(g) + '</div>'
+          + '<div style="font-size:0.9rem; color:' + (getDayColorForWorkout(g) || 'var(--accent)') + '; font-weight:bold;">' + (g.name || 'Entrenamiento') + wkChip(g) + '</div>'
           + '<div style="text-align:right; font-size:0.78rem; color:var(--text-dim);">' + (g.minutes ? g.minutes + ' min · ' : '') + g.sets + ' series<br>' + Math.round(g.volume).toLocaleString('es-ES') + ' kg</div></div>'
           + '<div class="wk-detail hidden" style="margin-top:8px; border-top:1px solid var(--card-border); padding-top:8px; font-size:0.8rem;">' + wkAnalysisHtml(g) + exHtml + '</div></div>';
       });
@@ -5664,7 +5694,7 @@
           <div id="nu-gh-${t}" style="font-size:0.75rem; color:var(--text-dim); margin-top:6px;"></div>
           <div style="font-size:0.8rem; color:var(--text-dim); margin-top:10px;">Bloques de este día</div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; margin-top:4px;">
-            ${NU_SLOTS.map(s => `<label style="display:flex; align-items:center; gap:8px; margin:0; font-size:0.88rem; color:var(--text);"><input type="checkbox" ${n.slots[t].includes(s.id) ? 'checked' : ''} onchange="nuSlotToggle('${t}','${s.id}',this.checked)" style="width:18px; height:18px; accent-color:var(--green); margin:0;">${s.name}</label>`).join('')}
+            ${NU_SLOTS.map(s => `<label style="display:flex; align-items:center; gap:8px; margin:0; font-size:0.88rem; color:var(--text);"><input type="checkbox" ${n.slots[t].includes(s.id) ? 'checked' : ''} onchange="nuSlotToggle('${t}','${s.id}',this.checked)" style="width:18px; height:18px; accent-color:var(--accent); margin:0;">${s.name}</label>`).join('')}
           </div>
         </div>`;
       });
@@ -6415,9 +6445,10 @@
         const hasAnyLogs = getSessionLogsCount() > 0;
         const isDayActive = session && activeDayIds.includes(day.id) && hasAnyLogs;
 
+        const doneToday = !isDayActive && (db.workouts || []).some(w => w.dayId === day.id && w.date === todayISO());
         const cardStyle = isDayActive 
           ? '--gc:var(--accent); background:var(--surface-1); box-shadow:0 0 22px rgba(255,138,91,0.22);'
-          : '';
+          : (doneToday ? '--gc:var(--accent); background:var(--surface-1);' : '--gc:var(--red); background:var(--surface-1);');
 
         const statusTag = isDayActive
           ? `<span style="color:var(--accent); font-weight:bold; font-size:0.75rem; margin-left:6px;">En marcha</span>`
@@ -6431,7 +6462,7 @@
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
                 <span style="color:var(--text-dim); padding:0; font-size:0.75rem; font-weight:bold;">${countEx} ejercicios</span>
-                ${statusTag}
+                ${statusTag}${doneToday ? '<span style="color:var(--accent); font-weight:bold; font-size:0.75rem; margin-left:6px;">Hecho hoy</span>' : ''}
               </div>
             </div>
             <span style="color:${isDayActive ? 'var(--accent)' : 'var(--text-dim)'}; display:flex;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
@@ -6534,7 +6565,7 @@
 
         const cardStyle = isActive 
           ? '--gc:var(--accent);background:var(--surface-1); box-shadow:0 0 22px rgba(255,138,91,0.22);'
-          : '--gc:var(--accent); background:var(--card-bg);';
+          : '--gc:var(--red); background:var(--card-bg);';
 
         return `
           <div class="card flex-between" 
@@ -6927,7 +6958,7 @@
                 <div style="display:flex; align-items:center; gap:6px; flex:1;">
                   <span class="routine-ex-drag-handle" style="color:var(--text-dim); font-size:1.3rem; cursor:grab; touch-action:none; padding:2px 4px;" onclick="event.stopPropagation();">⋮</span>
                   <span onclick="if(!routineExLongPressTriggered) editExerciseInRoutineDay(${day.id}, ${exIdx})" style="cursor:pointer; flex:1; padding-right:8px;">
-                    <strong>${ex.name}</strong> <small style="color:var(--green); font-weight:bold;">(${isIsometricEx(ex) ? `${ex.sets} series × ${ex.workTime || ex.min}s` : `${ex.sets}×${repsRangeText(ex.min, ex.max)}`} | ${svgTimerDim}${ex.rest}s)</small>
+                    <strong>${ex.name}</strong> <small style="color:var(--text-dim); font-weight:bold;">(${isIsometricEx(ex) ? `${ex.sets} series × ${ex.workTime || ex.min}s` : `${ex.sets}×${repsRangeText(ex.min, ex.max)}`} | ${svgTimerDim}${ex.rest}s)</small>
                     ${ex.supersetWith ? `<br><small style="color:var(--accent); font-weight:bold;">🔗 Superserie con: ${ex.supersetWith}</small>` : ''}
                   </span>
                   ${exIdx < exList.length - 1 ? `<span onclick="event.stopPropagation(); handleRoutineExPointerCancel(); toggleSupersetWithNext('routine', ${exIdx}, ${day.id});" aria-label="Vincular con el siguiente ejercicio (superserie)" style="cursor:pointer; padding:2px 6px; flex-shrink:0; display:inline-flex; align-items:center;">${svgLinkIcon(!!ex.supersetWith)}</span>` : ''}
@@ -7692,7 +7723,7 @@
               <div style="background:var(--card-bg); border:1px solid ${isSelected ? 'var(--green)' : 'var(--card-border)'}; border-radius:8px; padding:8px 10px; margin-bottom:4px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;" 
                    onclick="selectSwapExItem('${name.replace(/'/g, "\'")}')">
                 <strong style="color:${isSelected ? 'var(--green)' : '#fff'}; font-size:0.9rem;">${name}</strong>
-                ${isSelected ? '<span style="color:var(--green); font-weight:bold;">✓</span>' : ''}
+                ${isSelected ? '<span style="color:var(--accent); font-weight:bold;">✓</span>' : ''}
               </div>
             `;
           });
@@ -8420,14 +8451,14 @@
           const checkMark = isBlockFinished ? ' <span class="done-chk"><svg viewBox="0 0 24 24" fill="none" stroke="#1a0d06" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>' : '';
 
           html += `
-            <div style="margin-top:14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; background:var(--surface-1); --gc:${blockBorderLeft}; padding:10px 14px; border-radius:12px; cursor:pointer; user-select:none; -webkit-user-select:none;"
+            <div class="grp-h" style="margin-top:18px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; --gc:${blockBorderLeft}; padding:6px 4px; cursor:pointer; user-select:none; -webkit-user-select:none;"
                  onpointerdown="handleSessionBlockPointerDown('${safeBlock}')"
                  onpointerup="handleSessionBlockPointerCancel()"
                  onpointercancel="handleSessionBlockPointerCancel()"
                  onpointermove="lpMove(event, handleSessionBlockPointerCancel)"
                  onclick="if(!sessionBlockLongPressTriggered) toggleBlockCollapse('${blockKey}')">
               <div style="display:flex; align-items:center; gap:8px;">
-                <span style="font-size:0.92rem; font-weight:bold; color:${blockTitleColor}; letter-spacing:0.5px; display:inline-flex; align-items:center; gap:8px;">
+                <span class="grp-t" style="color:${blockTitleColor};"><i class="grp-dot"></i>
                   ${currentBlock}${checkMark}
                 </span>
               </div>
@@ -11401,7 +11432,7 @@ function openEditHistorySetModal(type, idx) {
       let streak = 0, w = new Date(curWeek);
       if (!weeks.has(w.getTime())) w = new Date(w.getFullYear(), w.getMonth(), w.getDate() - 7);
       while (weeks.has(w.getTime())) { streak++; w = new Date(w.getFullYear(), w.getMonth(), w.getDate() - 7); }
-      const card = (v, l) => `<div style="flex:1; background:var(--surface-1); border:1px solid var(--card-border); border-radius:10px; padding:8px; text-align:center;"><div style="font-size:1.3rem; font-weight:bold; color:var(--green);">${v}</div><div style="font-size:0.75rem; color:var(--text-dim);">${l}</div></div>`;
+      const card = (v, l) => `<div style="flex:1; background:var(--surface-1); border:1px solid var(--card-border); border-radius:10px; padding:8px; text-align:center;"><div style="font-size:1.3rem; font-weight:bold; color:#ffffff;">${v}</div><div style="font-size:0.75rem; color:var(--text-dim);">${l}</div></div>`;
       document.getElementById('workouts-summary').innerHTML = card(thisWeek, 'Esta semana') + card(streak, streak === 1 ? 'Semana de racha' : 'Semanas de racha') + card(list.length, 'Entrenos');
       let html = '', lastMonth = '';
       if (list.length === 0) html = '<p style="color:var(--text-dim); text-align:center; padding:20px;">Aún no hay entrenamientos.</p>';
@@ -11418,7 +11449,7 @@ function openEditHistorySetModal(type, idx) {
         }).join('');
         html += `<div class="card" style="margin-bottom:8px; padding:10px 12px; cursor:pointer;" onclick="this.querySelector('.wk-detail').classList.toggle('hidden')">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div><strong>${wd} ${formatDate(g.date)}</strong>${g.name ? `<div style="font-size:0.8rem; color:var(--green);">${g.name}${wkChip(g)}</div>` : ''}</div>
+            <div><strong>${wd} ${formatDate(g.date)}</strong>${g.name ? `<div style="font-size:0.8rem; color:var(--accent);">${g.name}${wkChip(g)}</div>` : ''}</div>
             <div style="text-align:right; font-size:0.78rem; color:var(--text-dim);">${g.minutes ? g.minutes + ' min · ' : ''}${g.sets} series<br>${Math.round(g.volume).toLocaleString('es-ES')} kg</div>
           </div>
           <div class="wk-detail hidden" style="margin-top:8px; border-top:1px solid var(--card-border); padding-top:8px; font-size:0.8rem;">${wkAnalysisHtml(g)}${exHtml}</div>
@@ -11506,7 +11537,7 @@ function openEditHistorySetModal(type, idx) {
                   <div>
                     <strong style="color:${isSelected ? 'var(--green)' : '#ffffff'}; font-size:0.92rem;">${exName}</strong>
                   </div>
-                  ${isSelected ? '<span style="color:var(--green); font-weight:bold;">✓</span>' : '<span style="color:var(--green); font-size:0.8rem; font-weight:bold;">Seleccionar</span>'}
+                  ${isSelected ? '<span style="color:var(--accent); font-weight:bold;">✓</span>' : '<span style="color:var(--accent); font-size:0.8rem; font-weight:bold;">Seleccionar</span>'}
                 </div>
               `;
             });
@@ -11724,7 +11755,7 @@ function openEditHistorySetModal(type, idx) {
         html += `
           <div style="background:var(--card-bg); border-radius:10px; margin-bottom:8px; border:1px solid var(--card-border); overflow:hidden;">
             <div style="background:var(--surface-1); padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--card-border);">
-              <strong style="color:var(--green); font-size:0.85rem;">${relInfo.label} (${dateStr})</strong>
+              <strong style="color:var(--text-dim); font-size:0.85rem;">${relInfo.label} (${dateStr})</strong>
               <div style="display:flex; gap:6px;">
                 <span style="background:rgba(62,224,184,0.15); color:var(--green); border:1px solid var(--green); padding:2px 6px; border-radius:4px; font-weight:bold; font-size:0.7rem;">RM: ${fmtRM(avgRM)}kg</span>
                 <span style="background:rgba(255,138,91,0.15); color:var(--accent); border:1px solid var(--accent); padding:2px 6px; border-radius:4px; font-weight:bold; font-size:0.7rem;">Efic. ${ieScore} pts</span>
@@ -12092,6 +12123,7 @@ function openEditHistorySetModal(type, idx) {
       nav.style.zIndex = String(Math.max(1900, (typeof modalZIndexCounter === 'number' ? modalZIndexCounter : 2000) + 5));
       const pb = nav.querySelector('[data-k="prog"] svg'), ph = getCurrentPhase(), dn = !!(ph && ph.type === 'deficit');
       if (pb && pb.dataset.dn !== String(dn)) { pb.dataset.dn = String(dn); pb.innerHTML = BI[dn ? 'down' : 'up']; }
+      if (pb) pb.parentNode.classList.toggle('dn', dn);
       document.body.classList.toggle('has-nav', show);
       nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === on));
     }
@@ -12145,6 +12177,12 @@ function openEditHistorySetModal(type, idx) {
     function homeStart(rid, did) { startDayWorkout(rid, did); }
     function homeContinue() { openSessionView(); }
     function homeCalendar() { openWorkoutsHistory(); wkSetView('cal'); }
+    function hmOpenDay(iso) {
+      wkViewMode = 'cal';
+      openWorkoutsHistory();
+      const d = parseDateStr(iso); calMonth = new Date(d.getFullYear(), d.getMonth(), 1); calSel = iso;
+      renderWkCalendar();
+    }
     function renderHome() {
       const el = document.getElementById('view-home'); if (!el || !db) return;
       const now = new Date(), today = todayISO();
@@ -12183,7 +12221,7 @@ function openEditHistorySetModal(type, idx) {
       function weekHtml() {
         const L = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
         return '<div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:14px;"><span class="lbl">Esta semana</span><span style="font-size:0.75rem; color:var(--text-dim); font-weight:700;">' + trained.size + (goalN ? ' de ' + goalN : '') + ' entrenos</span></div>'
-          + '<div class="hm-week">' + weekDays.map((iso, i) => '<div>' + L[i] + '<span class="' + (trained.has(iso) ? 'done' : '') + (iso === today ? ' today' : '') + '">' + parseInt(iso.slice(8)) + '</span></div>').join('') + '</div>';
+          + '<div class="hm-week">' + weekDays.map((iso, i) => '<div' + (trained.has(iso) ? ' onclick="hmOpenDay(\'' + iso + '\')" style="cursor:pointer;"' : '') + '>' + L[i] + '<span class="' + (trained.has(iso) ? 'done' : '') + (iso === today ? ' today' : '') + '">' + parseInt(iso.slice(8)) + '</span></div>').join('') + '</div>';
       }
       h += '<div class="card" style="padding:16px 16px 18px; margin-bottom:12px;">' + hoy + '</div>';
 
