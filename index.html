@@ -802,6 +802,19 @@
     #timer-inputs-panel .picker-val { font-size: 1.7rem; }
     #timer-inputs-panel input[type="text"] { padding: 9px 12px; }
     #timer-inputs-panel > div > div:first-child, #timer-inputs-panel span[style*="font-size: 0.85rem"] { text-transform: uppercase; letter-spacing: 1.2px; font-size: 0.64rem !important; font-weight: 800; color: var(--text-dim); }
+    /* ===== Ronda 3 ===== */
+    .done-chk { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--ag); align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 10px rgba(255,138,91,0.35); margin-left: 6px; }
+    .done-chk svg { width: 13px; height: 13px; }
+    span .done-chk { width: 18px; height: 18px; margin-left: 0; } span .done-chk svg { width: 11px; height: 11px; }
+    /* Descanso: aro grande repartido, cuadro y Confirmar abajo; al confirmar, el aro queda centrado */
+    #timer-screen { height: 100vh; height: 100dvh; justify-content: flex-start; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); --rs: clamp(190px, min(78vw, calc(100dvh - 560px)), 320px); }
+    #timer-screen .tring { width: var(--rs); height: var(--rs); margin: auto auto 18px; }
+    #timer-screen .tring svg { width: var(--rs); height: var(--rs); }
+    #timer-screen .tring #timer-display { font-size: calc(var(--rs) * 0.25); }
+    #timer-screen #tr-sub { bottom: calc(var(--rs) * 0.2); }
+    #timer-screen .time-adjust-bar { margin: 0 0 auto; }
+    #timer-screen #timer-inputs-panel { max-width: 420px !important; margin-top: 18px; }
+    #timer-screen #timer-inputs-panel .btn { margin-bottom: 0; }
   </style>
 </head>
 <body>
@@ -957,6 +970,7 @@
             <span id="lbl-weight-title" style="font-size: 1.05rem; font-weight: bold;">
               Peso (kg)
             </span>
+            <span id="lbl-weight-up" class="hidden" onclick="event.stopPropagation(); showProgressionInfo();" role="button" aria-label="Toca para ver por qué toca subir peso" style="display:inline-flex; align-items:center; gap:3px; font-size:0.68rem; font-weight:800; color:var(--green); border:1px solid var(--green); border-radius:999px; padding:1px 7px; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Subir</span>
             <span class="icon-gear" onclick="event.stopPropagation(); promptSelectStep();" aria-label="Cambiar salto de peso" style="cursor:pointer; display:inline-flex; align-items:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5c6b89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
           </div>
           <div style="display: flex; align-items: center;">
@@ -6406,7 +6420,7 @@
           : '';
 
         const statusTag = isDayActive
-          ? `<span style="background:rgba(255,138,91,0.15); color:var(--accent); padding:2px 8px; border-radius:10px; font-weight:bold; font-size:0.75rem; margin-left:6px;">En marcha</span>`
+          ? `<span style="color:var(--accent); font-weight:bold; font-size:0.75rem; margin-left:6px;">En marcha</span>`
           : '';
 
         return `
@@ -6416,7 +6430,7 @@
                 <strong class="it" style="font-size:1.25rem; display:flex; align-items:center; gap:9px; color:${isDayActive ? 'var(--accent)' : 'var(--text)'};"><span style="width:9px; height:9px; border-radius:50%; flex:none; background:${day.color || 'var(--accent)'}; box-shadow:0 0 8px ${day.color || 'var(--accent)'};"></span>${day.name}</strong>
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
-                <span style="background:var(--surface-2); border:1px solid var(--card-border); color:var(--text-dim); padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:bold;">${countEx} ejercicios</span>
+                <span style="color:var(--text-dim); padding:0; font-size:0.75rem; font-weight:bold;">${countEx} ejercicios</span>
                 ${statusTag}
               </div>
             </div>
@@ -6532,12 +6546,12 @@
                onclick="if(!routineLongPressTriggered) openEditRoutineModal(${r.id})">
             <div style="flex:1; padding-right:12px;">
               <div style="margin-bottom:4px;">
-                <strong style="font-size:1.1rem; color:${isActive ? 'var(--green)' : '#ffffff'};">${r.name}</strong>
+                <strong style="font-size:1.1rem; color:${isActive ? 'var(--accent)' : '#ffffff'};">${r.name}</strong>
               </div>
-              <span style="background:var(--surface-2); border:1px solid var(--card-border); color:var(--text-dim); padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:bold;">${daysCount} días configurados</span>
+              <span style="color:var(--text-dim); padding:0; font-size:0.75rem; font-weight:bold;">${daysCount} días configurados</span>
             </div>
             <button class="dots-btn" aria-label="Opciones" onclick="event.stopPropagation(); handleRoutinePointerCancel(); openRoutineMenu(${r.id})">⋯</button>
-            <div style="width:32px; height:32px; border-radius:8px; border:2px solid ${isActive ? 'var(--green)' : 'var(--card-border)'}; background:${isActive ? 'var(--green)' : 'transparent'}; color:#000; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:1.15rem; cursor:pointer;"
+            <div style="width:32px; height:32px; border-radius:8px; border:2px solid ${isActive ? 'var(--accent)' : 'var(--text-dim)'}; background:${isActive ? 'var(--accent)' : 'transparent'}; color:#1a0d06; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:1.15rem; cursor:pointer;"
                  onclick="event.stopPropagation(); handleRoutinePointerCancel(); setActiveRoutine(${r.id});"
                  aria-label="${isActive ? 'Rutina Activa' : 'Activar Rutina'}">
               ${isActive ? '✓' : ''}
@@ -7519,7 +7533,7 @@
         html += `
           <div class="library-group-card" style="--gc:var(--accent);">
             <div class="library-group-header" onclick="toggleLibraryGroup(this, '${muscle}')">
-              <span>${svgMuscleAccent}${muscle} <span style="background:var(--surface-2); border:1px solid var(--card-border); color:var(--text-dim); padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:bold; margin-left:6px;">${exList.length}</span></span>
+              <span>${svgMuscleAccent}${muscle} <span style="color:var(--text-dim); padding:0; font-size:0.75rem; font-weight:bold; margin-left:6px;">${exList.length}</span></span>
               <span class="group-arrow">${forceOpen ? '▲' : '▼'}</span>
             </div>
             <div class="library-group-content ${forceOpen ? '' : 'hidden'}">
@@ -7885,7 +7899,7 @@
           field = `<input type="text" value="${(s.note || '').replace(/"/g, '&quot;')}" placeholder="Nota de esta serie..." style="${inp} text-align:left; padding:8px;" onchange="setEditorChange(${i}, 'note', this.value)">`;
         }
         const sbOn = !!s.bilbo;
-        const sbCtl = `<div style="display:flex; align-items:center; gap:4px; margin-top:3px;"><button type="button" aria-label="Serie Bilbo (SB)" onclick="setEditorToggleSB('${prefix}', ${i})" style="width:20px; height:20px; padding:0; border-radius:5px; border:2px solid ${sbOn ? 'var(--accent)' : 'var(--card-border)'}; background:${sbOn ? 'var(--accent)' : 'transparent'}; display:flex; align-items:center; justify-content:center;">${sbOn ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}</button><span onclick="sbInfo()" style="font-size:0.72rem; font-weight:bold; color:var(--accent); cursor:pointer;">SB</span></div>`;
+        const sbCtl = `<div style="display:flex; align-items:center; gap:4px; margin-top:3px;"><button type="button" aria-label="Serie Bilbo (SB)" onclick="setEditorToggleSB('${prefix}', ${i})" style="width:20px; height:20px; padding:0; border-radius:5px; border:2px solid var(--accent); background:${sbOn ? 'var(--accent)' : 'transparent'}; display:flex; align-items:center; justify-content:center;">${sbOn ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}</button><span onclick="sbInfo()" style="font-size:0.72rem; font-weight:bold; color:var(--accent); cursor:pointer;">SB</span></div>`;
         return `<div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
             <div style="width:54px; flex-shrink:0;"><span style="white-space:nowrap; font-size:0.78rem; font-weight:bold; color:var(--text-dim);">Serie ${i + 1}</span>${sbCtl}</div>${field}</div>`;
       }).join('');
@@ -7937,9 +7951,9 @@
       const on = sbActive(ex, state.currentSet);
       const box = document.getElementById('sb-toggle-box');
       box.style.background = on ? 'var(--accent)' : 'transparent';
-      box.style.borderColor = on ? 'var(--accent)' : 'var(--card-border)';
+      box.style.borderColor = 'var(--accent)';
       box.firstElementChild.style.display = on ? '' : 'none';
-      btn.style.opacity = on ? '1' : '0.7';
+      btn.style.opacity = '1';
     }
     // Desmarcar = esta serie, solo en esta sesión, pasa a ser normal (cuenta para RM, récords y tendencias)
     function toggleSbForCurrentSet() {
@@ -8399,12 +8413,11 @@
           const isBlockFinished = (tot > 0 && comp === tot);
           const safeBlock = currentBlock.replace(/'/g, "\'");
 
-          const blockBorderLeft = isBlockFinished ? 'var(--green)' : 'var(--accent)';
-          const blockTitleColor = isBlockFinished ? 'var(--green)' : 'var(--accent)';
-          const blockBadgeStyle = isBlockFinished 
-            ? 'background:rgba(62,224,184,0.15); border:1px solid var(--green); color:var(--green);' 
-            : 'background:var(--surface-2); border:1px solid var(--card-border); color:var(--text-dim);';
-          const checkMark = isBlockFinished ? ' <span style="font-size:0.85rem; color:var(--green); font-weight:bold;">✓</span>' : '';
+          const isBlockStarted = session.exercises.some(e2 => getExerciseBlock(e2) === currentBlock && session.logs && session.logs[e2.name] && session.logs[e2.name].length > 0);
+          const blockBorderLeft = (isBlockFinished || isBlockStarted) ? 'var(--accent)' : 'var(--red)';
+          const blockTitleColor = (isBlockFinished || isBlockStarted) ? 'var(--accent)' : 'var(--text)';
+          const blockBadgeStyle = isBlockFinished ? 'color:var(--accent);' : 'color:var(--text-dim);';
+          const checkMark = isBlockFinished ? ' <span class="done-chk"><svg viewBox="0 0 24 24" fill="none" stroke="#1a0d06" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>' : '';
 
           html += `
             <div style="margin-top:14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; background:var(--surface-1); --gc:${blockBorderLeft}; padding:10px 14px; border-radius:12px; cursor:pointer; user-select:none; -webkit-user-select:none;"
@@ -8414,7 +8427,7 @@
                  onpointermove="lpMove(event, handleSessionBlockPointerCancel)"
                  onclick="if(!sessionBlockLongPressTriggered) toggleBlockCollapse('${blockKey}')">
               <div style="display:flex; align-items:center; gap:8px;">
-                <span style="font-size:0.92rem; font-weight:bold; color:${blockTitleColor}; letter-spacing:0.5px;">
+                <span style="font-size:0.92rem; font-weight:bold; color:${blockTitleColor}; letter-spacing:0.5px; display:inline-flex; align-items:center; gap:8px;">
                   ${currentBlock}${checkMark}
                 </span>
               </div>
@@ -8430,19 +8443,19 @@
           const setsDone = (session.logs && session.logs[ex.name]) ? session.logs[ex.name].length : 0;
           const targetSets = parseInt(ex.sets) || 3;
           const isFullyCompleted = setsDone >= targetSets && targetSets > 0;
-          const titleColor = isFullyCompleted ? 'var(--green)' : '#ffffff';
+          const titleColor = '#ffffff';
           const isIso = isIsometricEx(ex);
           
           let badgeHtml = '';
           if (isFullyCompleted) {
-            badgeHtml = `<span style="background:rgba(62,224,184,0.15); color:var(--green); padding:2px 8px; border-radius:10px; font-weight:bold; font-size:0.75rem;">Completado (${setsDone}/${targetSets})</span>`;
+            badgeHtml = `<span style="color:var(--accent); font-weight:bold; font-size:0.75rem;">Completado (${setsDone}/${targetSets})</span>`;
           } else if (setsDone > 0) {
-            badgeHtml = `<span style="background:rgba(255,138,91,0.15); color:var(--accent); padding:2px 8px; border-radius:10px; font-weight:bold; font-size:0.75rem;">En marcha (${setsDone}/${targetSets})</span>`;
+            badgeHtml = `<span style="color:var(--accent); font-weight:bold; font-size:0.75rem;">En marcha (${setsDone}/${targetSets})</span>`;
           }
 
-          let cardStyle = 'background:var(--card-bg);';
+          let cardStyle = '--gc:var(--red); background:var(--card-bg);';
           if (isFullyCompleted) {
-            cardStyle = '--gc:var(--green); background:var(--surface-1);';
+            cardStyle = '--gc:var(--accent); background:var(--surface-1);';
           } else if (setsDone > 0) {
             cardStyle = '--gc:var(--accent); background:var(--surface-1); box-shadow:0 0 22px rgba(255,138,91,0.22);';
           }
@@ -8456,7 +8469,7 @@
             ? `<span onclick="event.stopPropagation(); handleSessionExPointerCancel(); toggleSupersetWithNext('session', ${idx}, null);" aria-label="${ex.supersetWith ? 'Vinculado con: ' + ex.supersetWith : 'Vincular con el siguiente ejercicio (superserie)'}" style="padding:6px 4px; cursor:pointer; display:inline-flex; align-items:center;">${svgLinkIcon(!!ex.supersetWith)}</span>`
             : '';
 
-          html += isFullyCompleted ? `<div class="card flex-between ex-drag-card" data-index="${idx}" onpointerdown="handleSessionExPointerDown(${idx})" onpointerup="handleSessionExPointerCancel()" onpointercancel="handleSessionExPointerCancel()" onpointermove="lpMove(event, handleSessionExPointerCancel)" onclick="if(!sessionExLongPressTriggered) startWorkout(${idx})" style="border:1px solid var(--green); --gc:var(--green); background:var(--surface-1); user-select:none; -webkit-user-select:none; cursor:pointer; padding:8px 14px; margin-bottom:6px;"><div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;"><span class="drag-handle" onclick="event.stopPropagation(); handleSessionExPointerCancel();">⋮</span><strong style="font-size:1rem; color:var(--green); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ex.name}</strong></div><span style="color:var(--green); font-weight:bold; font-size:1.1rem;">✓</span>${linkIconHtml}<span class="icon-gear" onclick="event.stopPropagation(); handleSessionExPointerCancel(); openSessionExGearModal(${idx});" aria-label="Ajustar ejercicio" style="padding:6px 2px 6px 10px; cursor:pointer; display:inline-flex; align-items:center;">${svgGearDark}</span></div>` : `
+          html += isFullyCompleted ? `<div class="card flex-between ex-drag-card" data-index="${idx}" onpointerdown="handleSessionExPointerDown(${idx})" onpointerup="handleSessionExPointerCancel()" onpointercancel="handleSessionExPointerCancel()" onpointermove="lpMove(event, handleSessionExPointerCancel)" onclick="if(!sessionExLongPressTriggered) startWorkout(${idx})" style="--gc:var(--accent); background:var(--surface-1); user-select:none; -webkit-user-select:none; cursor:pointer; padding:8px 14px; margin-bottom:6px;"><div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;"><span class="drag-handle" onclick="event.stopPropagation(); handleSessionExPointerCancel();">⋮</span><strong style="font-size:1rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ex.name}</strong></div><span class="done-chk"><svg viewBox="0 0 24 24" fill="none" stroke="#1a0d06" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>${linkIconHtml}<span class="icon-gear" onclick="event.stopPropagation(); handleSessionExPointerCancel(); openSessionExGearModal(${idx});" aria-label="Ajustar ejercicio" style="padding:6px 2px 6px 10px; cursor:pointer; display:inline-flex; align-items:center;">${svgGearDark}</span></div>` : `
             <div class="card flex-between ex-drag-card" 
                  data-index="${idx}" 
                  onpointerdown="handleSessionExPointerDown(${idx})"
@@ -8472,7 +8485,7 @@
                     <strong style="font-size:1.1rem; color:${titleColor};">${ex.name}</strong>
                   </div>
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <span style="background:var(--surface-2); border:1px solid var(--card-border); color:var(--text-dim); padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:bold;">${specText}</span>
+                    <span style="color:var(--text-dim); padding:0; font-size:0.75rem; font-weight:bold;">${specText}</span>
                     ${badgeHtml}
                   </div>
                 </div>
@@ -8771,8 +8784,9 @@ function startWorkout(exIndex, isInternalSupersetNav) {
 
       const weightLabelEl = document.getElementById('lbl-weight-title');
       if (weightLabelEl) {
+        const _sh = document.getElementById('lbl-weight-up'); if (_sh) _sh.classList.toggle('hidden', !suggestUp);
         if (suggestUp) {
-          weightLabelEl.style.color = 'var(--green)';
+          weightLabelEl.style.color = 'inherit';
           weightLabelEl.style.cursor = 'pointer';
           weightLabelEl.onclick = showProgressionInfo;
         } else {
@@ -9285,6 +9299,7 @@ function openEditHistorySetModal(type, idx) {
 
         if (getSessionLogsCount() === 0 && session) {
           session.startTime = null;
+          try { betaStopRestIfEmpty(); } catch (e) {}
         }
 
         saveDB();
@@ -9340,6 +9355,7 @@ function openEditHistorySetModal(type, idx) {
 
         if (getSessionLogsCount() === 0 && session) {
           session.startTime = null;
+          try { betaStopRestIfEmpty(); } catch (e) {}
         }
 
         saveDB();
@@ -10080,6 +10096,15 @@ function openEditHistorySetModal(type, idx) {
       customConfirm("¿Deseas resetear el temporizador de descanso al tiempo inicial?", function() {
         resetRestTimer();
       });
+    }
+
+    // Sin ninguna serie: como si no hubiera entrenamiento (se para y se oculta el descanso)
+    function betaStopRestIfEmpty() {
+      resetRestTimer();
+      document.getElementById('mini-timer').classList.add('hidden');
+      document.getElementById('timer-screen').classList.add('hidden');
+      document.getElementById('timer-inputs-panel').classList.add('hidden');
+      try { if (typeof updateLiveAlert === 'function') updateLiveAlert(); } catch (e) {}
     }
 
     function resetRestTimer() {
@@ -11464,7 +11489,7 @@ function openEditHistorySetModal(type, idx) {
           html += `
             <div class="library-group-card" style="--gc:var(--accent);">
               <div class="library-group-header" onclick="toggleLibraryGroup(this)">
-                <span>${svgMuscleAccent}${muscle} <span style="background:var(--surface-2); border:1px solid var(--card-border); color:var(--text-dim); padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:bold; margin-left:6px;">${exList.length}</span></span>
+                <span>${svgMuscleAccent}${muscle} <span style="color:var(--text-dim); padding:0; font-size:0.75rem; font-weight:bold; margin-left:6px;">${exList.length}</span></span>
                 <span class="group-arrow">${forceOpen ? '▲' : '▼'}</span>
               </div>
               <div class="library-group-content ${forceOpen ? '' : 'hidden'}">
