@@ -279,7 +279,7 @@
     .tech-dot-btn.dot-yellow { border-color: var(--yellow); }
     .tech-dot-btn.dot-red { border-color: var(--red); }
 
-    .tech-dot-btn.dot-green.selected { background: var(--green); opacity: 1; box-shadow: 0 0 15px rgba(62, 224, 184, 0.6); }
+    .tech-dot-btn.dot-green.selected { background: var(--green); opacity: 1; box-shadow:0 0 22px rgba(255,138,91,0.22); }
     .tech-dot-btn.dot-yellow.selected { background: var(--yellow); opacity: 1; box-shadow: 0 0 15px rgba(255, 200, 90, 0.6); }
     .tech-dot-btn.dot-red.selected { background: var(--red); opacity: 1; box-shadow: 0 0 15px rgba(255, 93, 115, 0.6); }
 
@@ -339,7 +339,7 @@
 
     /* Modales y Overlays */
     .modal-overlay { position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(5, 9, 20, 0.9); z-index: 2000; display: flex; justify-content: center; align-items: center; padding: 15px; }
-    .modal-box { position: relative; background: var(--card-bg); padding: 20px; border-radius: 16px; width: 100%; max-width: 420px; border: 1px solid var(--card-border); border-left: 6px solid var(--accent); max-height: 90vh; overflow-y: auto; }
+    .modal-box { position: relative; background: var(--card-bg); padding: 20px; border-radius: 16px; width: 100%; max-width: 420px; --gc:var(--accent); max-height: 90vh; overflow-y: auto; }
     .modal-close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid var(--card-border); background: var(--surface-2); color: var(--text-dim); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; }
     .modal-close:active { background: var(--card-border); color: var(--text); }
     .modal-box h2 { text-align: left; padding-right: 38px; }
@@ -642,7 +642,7 @@
 
     /* Ventanas */
     .modal-overlay { background: rgba(4, 7, 14, 0.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-    .modal-box { background: linear-gradient(165deg, #141f35f5, #0b1322fa); border: 1px solid #ffffff14; border-top-color: #ff8a5b55; border-left: 1px solid #ff8a5b40; border-radius: 22px; box-shadow: 0 20px 60px #000a; }
+    .modal-box { background: linear-gradient(165deg, #141f35f5, #0b1322fa); border: 1px solid #ffffff14; border-top-color: #ff8a5b55; --gc:#ff8a5b40; border-radius: 22px; box-shadow: 0 20px 60px #000a; }
     /* Bloques a pantalla completa (Nutrición, Actividad, Progreso, Calendario) */
     .modal-overlay.blk { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; align-items: stretch; }
     .modal-overlay.blk > .modal-box { max-width: none; width: 100%; max-height: none !important; height: 100%; border: none; border-radius: 0; background: transparent; box-shadow: none;
@@ -722,6 +722,65 @@
     /* Ajustes */
     .set-row { background: var(--glass); border: 1px solid #ffffff12; padding: 14px; border-radius: 16px; margin-bottom: 12px; }
     input[type="range"].fx-range { width: 100%; accent-color: var(--accent); margin-top: 10px; }
+    /* ===== Ajustes de estética v2: mismo cristal y brillo en todos los bloques ===== */
+    :root { --cold: #8c9eff; }
+    [style*="background:var(--surface-1)"], [style*="background: var(--surface-1)"],
+    [style*="background:var(--card-bg)"], [style*="background: var(--card-bg)"], [style*="background-color:var(--card-bg)"], [style*="background-color: var(--card-bg)"],
+    .chart-tab-btn:not(.active), .view-switch-btn, .comp-box, .modal-box .card {
+      background: var(--glass) !important; position: relative;
+      backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    }
+    [style*="border:1px solid var(--card-border)"], [style*="border: 1px solid var(--card-border)"], .chart-tab-btn:not(.active), .view-switch-btn, .reg-cell, .kpi-card, .library-group-card { border-color: transparent !important; }
+    [style*="background:var(--surface-1)"]::after, [style*="background: var(--surface-1)"]::after,
+    [style*="background:var(--card-bg)"]::after, [style*="background: var(--card-bg)"]::after, [style*="background-color:var(--card-bg)"]::after, [style*="background-color: var(--card-bg)"]::after,
+    .chart-tab-btn:not(.active)::after, .view-switch-btn::after, .reg-cell::after, .kpi-card::after, .library-group-card::after, .comp-box::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+      background: var(--lightborder);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    }
+    /* Color del brillo del borde según el bloque (--gc): naranja normal, rojo en pasados, verde en completados… */
+    [style*="--gc:"]::after, .card[style*="--gc:"]::after {
+      background: linear-gradient(140deg, color-mix(in srgb, var(--gc) 85%, transparent), color-mix(in srgb, var(--gc) 25%, transparent) 30%, #ffffff1a 55%, #ffffff0d) !important;
+    }
+    [style*="--gc:var(--red)"] { box-shadow: 0 8px 24px #0000002e, 0 0 18px rgba(255,93,115,0.10); }
+    /* Bloques dentro de bloques: sin segundo borde */
+    [style*="background:var(--surface-1)"] [style*="background:var(--surface-1)"], [style*="background:var(--card-bg)"] [style*="background:var(--surface-1)"], .card [style*="background:var(--surface-1)"], .card [style*="background:var(--card-bg)"] { background: #ffffff06 !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    [style*="background:var(--surface-1)"] [style*="background:var(--surface-1)"]::after, [style*="background:var(--card-bg)"] [style*="background:var(--surface-1)"]::after, .card [style*="background:var(--surface-1)"]::after, .card [style*="background:var(--card-bg)"]::after { content: none; }
+    .reg-cell.changed::after { background: linear-gradient(140deg, #ff8a5b, #ff8a5b88 40%, #ff8a5b44) !important; }
+    .reg-cell.changed { box-shadow: 0 0 18px rgba(255,138,91,0.18); }
+    .chart-tab-btn:not(.active) { color: var(--text-dim); }
+
+    /* Bloques que pasan por detrás de los botones de abajo (Guardar, Analizar…) */
+    .modal-overlay.blk div[style*="overflow-y:auto"]:has(+ .btn:last-child) { padding-bottom: 72px; }
+    .modal-overlay.blk div[style*="overflow-y:auto"] + .btn:last-child { margin-top: -44px !important; position: relative; z-index: 3; }
+
+    /* Letra igual que en Inicio */
+    .kpi-title, .modal-box label:not([style*="display:flex"]):not([style*="display: flex"]) { text-transform: uppercase; letter-spacing: 1px; font-size: 0.66rem; font-weight: 800; color: var(--text-dim); }
+    h3 { font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.2px; }
+    #workout-ex-title { font-size: 1.35rem !important; }
+    .library-group-header { font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 0.95rem; }
+
+    /* Descanso: que quepa en pantalla, + y − sin círculo, sin parpadeo al abrir */
+    body:has(#timer-screen:not(.hidden)) > [id^="view-"], body:has(#timer-screen:not(.hidden)) #btn-finish-floating { visibility: hidden; }
+    body:has(.modal-overlay.blk:not(.hidden)) > [id^="view-"] { visibility: hidden; }
+    #timer-screen { justify-content: flex-start; padding-top: max(14px, env(safe-area-inset-top, 0px)); padding-bottom: 14px; overflow-y: auto; }
+    #timer-screen h2 { font-size: 1.1rem; margin-bottom: 2px; }
+    .tring { width: 190px; height: 190px; margin: 2px auto 4px; }
+    .tring svg { width: 190px; height: 190px; }
+    .tring #timer-display { font-size: 3.1rem; }
+    #tr-sub { bottom: 38px; font-size: 0.6rem; }
+    #timer-screen .time-adjust-bar { margin: 6px 0 8px; }
+    #timer-screen .btn-time-adj { padding: 6px 14px; font-size: 0.85rem; }
+    #timer-inputs-panel > div { padding: 10px 14px !important; margin-bottom: 8px !important; }
+    #timer-inputs-panel .tech-dots-container { gap: 18px; }
+    #timer-inputs-panel .tech-dot-btn { width: 38px; height: 38px; }
+    #timer-inputs-panel .clean-picker { margin: 2px 0; gap: 22px; }
+    #timer-inputs-panel .picker-val { font-size: 1.7rem; }
+    #timer-inputs-panel .num-btn { background: none !important; box-shadow: none !important; width: 40px; height: 40px; font-size: 2rem; font-weight: 500; }
+    #timer-inputs-panel .num-btn:first-child, #timer-inputs-panel .clean-picker > .num-btn:first-of-type { color: var(--text); }
+    #timer-inputs-panel .clean-picker > .num-btn:last-of-type { color: var(--accent); }
+    #timer-inputs-panel input[type="text"] { padding: 9px 12px; }
+    #timer-inputs-panel > div > div:first-child, #timer-inputs-panel span[style*="font-size: 0.85rem"] { text-transform: uppercase; letter-spacing: 1.2px; font-size: 0.64rem !important; font-weight: 800; color: var(--text-dim); }
   </style>
 </head>
 <body>
@@ -782,7 +841,7 @@
   <div id="view-routines" class="hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
       <h1 style="margin-bottom:0; color:var(--text); font-size:1.9rem;">Gimnasio</h1>
-      <div style="display:flex; align-items:center; gap:6px;"><button id="phase-pill" aria-label="Fase: volumen (flecha arriba) o déficit (flecha abajo)" style="position:relative; display:flex; align-items:center; box-sizing:border-box; width:68px; height:30px; padding:0; border:1px solid var(--card-border); background:var(--surface-1); border-radius:999px; cursor:pointer; overflow:hidden; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; font-family:inherit; transition:background 0.25s ease, border-color 0.25s ease;"><span id="phase-thumb" style="position:absolute; top:2px; left:2px; width:29px; height:24px; border-radius:999px; background:var(--text-dim); opacity:0; transition:transform 0.25s ease, background 0.25s ease, opacity 0.2s;"></span><span id="phase-lbl-volumen" style="position:relative; z-index:1; flex:none; width:33px; height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-dim); transition:color 0.25s;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></span><span id="phase-lbl-deficit" style="position:relative; z-index:1; flex:none; width:33px; height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-dim); transition:color 0.25s;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg></span></button><button onclick="openAppSettingsModal()" style="background:none; border:none; color:var(--text-dim); padding:6px; cursor:pointer; display:flex; align-items:center; transition:color 0.2s;" aria-label="Ajustes">
+      <div style="display:flex; align-items:center; gap:6px;"><button id="phase-pill" aria-label="Fase: volumen (flecha arriba) o déficit (flecha abajo)" style="position:relative; display:flex; align-items:center; box-sizing:border-box; width:68px; height:30px; padding:0; border:1px solid var(--card-border); background:var(--surface-1); border-radius:999px; cursor:pointer; overflow:hidden; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; font-family:inherit; transition:background 0.25s ease, border-color 0.25s ease;"><span id="phase-thumb" style="position:absolute; top:2px; left:3px; width:24px; height:24px; border-radius:50%; background:var(--text-dim); opacity:0; transition:transform 0.25s ease, background 0.25s ease, opacity 0.2s;"></span><span id="phase-lbl-volumen" style="position:relative; z-index:1; flex:none; width:30px; margin-left:1px; height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-dim); transition:color 0.25s;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></span><span id="phase-lbl-deficit" style="position:relative; z-index:1; flex:none; width:30px; margin-left:6px; height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-dim); transition:color 0.25s;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"></path><path d="M15 17h6v-6"></path></svg></span></button><button onclick="openAppSettingsModal()" style="background:none; border:none; color:var(--text-dim); padding:6px; cursor:pointer; display:flex; align-items:center; transition:color 0.2s;" aria-label="Ajustes">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
       </button></div>
     </div>
@@ -1159,7 +1218,7 @@
         <div id="evo-chart" style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:8px 6px 4px;"></div>
         <div id="evo-list"></div>
         </div>
-        <button class="btn btn-secondary" onclick="openBodyAnalysis()" style="margin-top:10px; flex-shrink:0;">Analizar cuerpo</button>
+        <button class="btn" onclick="openBodyAnalysis()" style="margin-top:10px; flex-shrink:0;">Analizar cuerpo</button>
       </div>
 
       <div id="mw-tab-fot" class="hidden" style="flex:1; display:flex; flex-direction:column; min-height:0; margin-top:12px;">
@@ -1857,7 +1916,7 @@
         <div style="margin-top: 12px;">
           <span style="font-size: 0.85rem; color: var(--text-dim);">Esfuerzo (RPE)</span>
           <div class="clean-picker">
-            <button class="num-btn" onclick="adjustPicker('rpe', -1)">-</button>
+            <button class="num-btn" onclick="adjustPicker('rpe', -1)">−</button>
             <span class="picker-val" id="picker-rpe-val">-</span>
             <button class="num-btn" onclick="adjustPicker('rpe', 1)">+</button>
           </div>
@@ -1866,7 +1925,7 @@
         <div style="margin-top: 8px;">
           <span style="font-size: 0.85rem; color: var(--text-dim);">RIR</span>
           <div class="clean-picker">
-            <button class="num-btn" onclick="adjustPicker('rir', -1)">-</button>
+            <button class="num-btn" onclick="adjustPicker('rir', -1)">−</button>
             <span class="picker-val" id="picker-rir-val">-</span>
             <button class="num-btn" onclick="adjustPicker('rir', 1)">+</button>
           </div>
@@ -1959,8 +2018,8 @@
     <div class="modal-box" style="padding:22px 18px;">
       <h3 style="margin-bottom:14px; text-align:center;">Fase actual</h3>
       <div style="display:flex; justify-content:center; gap:10px; margin-bottom:14px;">
-        <button class="btn" id="phase-opt-volumen" onclick="pickPhaseType('volumen')" style="flex:none; width:auto; margin-top:0; display:flex; align-items:center; gap:6px; padding:9px 18px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg><span>Volumen</span></button>
-        <button class="btn" id="phase-opt-deficit" onclick="pickPhaseType('deficit')" style="flex:none; width:auto; margin-top:0; display:flex; align-items:center; gap:6px; padding:9px 18px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg><span>Déficit</span></button>
+        <button class="btn" id="phase-opt-volumen" onclick="pickPhaseType('volumen')" style="flex:none; width:auto; margin-top:0; display:flex; align-items:center; gap:6px; padding:9px 18px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg><span>Volumen</span></button>
+        <button class="btn" id="phase-opt-deficit" onclick="pickPhaseType('deficit')" style="flex:none; width:auto; margin-top:0; display:flex; align-items:center; gap:6px; padding:9px 18px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"></path><path d="M15 17h6v-6"></path></svg><span>Déficit</span></button>
       </div>
       <label style="font-size:0.8rem; color:var(--text-dim);">Desde</label>
       <label id="phase-date-pill" style="position:relative; display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; margin:4px 0 14px; background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; cursor:pointer; overflow:hidden;">
@@ -3878,8 +3937,8 @@
 
     // ===== V4.60: FASE (volumen / déficit) =====
     const PHASE_INFO = {
-      volumen: { label: 'Volumen', color: 'var(--accent)', textColor: '#fff' },
-      deficit: { label: 'Déficit', color: 'var(--green)', textColor: '#000' }
+      volumen: { label: 'Volumen', color: 'var(--accent)', textColor: '#1a0d06' },
+      deficit: { label: 'Déficit', color: 'var(--cold)', textColor: '#0a1020' }
     };
     let phaseModalType = 'deficit';
     let phaseEditIdx = -1;
@@ -3932,7 +3991,7 @@
         if (cur) {
           thumb.style.opacity = '1';
           thumb.style.background = PHASE_INFO[cur.type].color;
-          thumb.style.transform = cur.type === 'deficit' ? 'translateX(33px)' : 'translateX(0)';
+          thumb.style.transform = cur.type === 'deficit' ? 'translateX(36px)' : 'translateX(0)';
         } else {
           thumb.style.opacity = '0';
         }
@@ -4116,7 +4175,7 @@
         const col = v ? colorsFor(r)[v - 1] : 'var(--card-border)';
         return '<span style="width:8px; height:8px; border-radius:50%; background:' + col + '; display:inline-block;"></span>';
       }).join('');
-      let html = '<div class="card" style="border-left:6px solid var(--accent); padding:14px 16px;">'
+      let html = '<div class="card" style="--gc:var(--accent); padding:14px 16px;">'
         + '<div onclick="toggleDailyCheck()" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">'
         + '<strong style="font-size:1.1rem; color:#ffffff;">Estado de hoy</strong>'
         + '<span style="display:flex; align-items:center; gap:5px;">' + summary
@@ -4151,8 +4210,10 @@
         const b = document.getElementById(pair[1]);
         if (!b) return;
         const on = mode === pair[0];
-        b.style.background = on ? 'var(--accent)' : 'var(--card-border)';
-        b.style.color = on ? '#fff' : 'var(--text-dim)';
+        b.style.background = on ? 'linear-gradient(90deg,#ff7a45,#ffa26b)' : '#ffffff0d';
+        b.style.color = on ? '#1a0d06' : 'var(--text-dim)';
+        b.style.boxShadow = on ? 'none' : 'inset 0 0 0 1px #ffffff1a';
+        b.style.fontStyle = 'italic'; b.style.fontWeight = '800'; b.style.textTransform = 'uppercase'; b.style.borderRadius = '30px';
       });
       if (mode === 'cal') {
         if (!calMonth) { const n = new Date(); calMonth = new Date(n.getFullYear(), n.getMonth(), 1); }
@@ -4186,7 +4247,7 @@
         const diff = Math.round((ws[ws.length - 1].w - ws[0].w) * 10) / 10;
         wtxt = ' · peso ' + (diff > 0 ? '+' : '') + String(diff).replace('.', ',') + ' kg';
       }
-      return '<div class="card" style="border-left:6px solid ' + info.color + '; padding:10px 14px; margin-bottom:10px; font-size:0.85rem;">'
+      return '<div class="card" style="--gc:' + info.color + '; padding:10px 14px; margin-bottom:10px; font-size:0.85rem;">'
         + '<strong style="color:' + info.color + ';">' + info.label + '</strong>'
         + '<span style="color:var(--text-dim);"> · ' + dur + ' · ' + n + (n === 1 ? ' entreno' : ' entrenos') + wtxt + '</span></div>';
     }
@@ -4373,11 +4434,10 @@
       const fromOtherDay = !!(s.prevDate && s.prevDate !== isoNow);
       const implied = k !== 'w' && !s.touched && s.cur != null && regMeasTouched();
       c.querySelector('.rc-val').style.color = changed ? 'var(--accent)' : (fromOtherDay && !s.touched && !implied ? 'var(--text-dim)' : 'var(--text)');
-      c.style.borderColor = changed ? 'var(--accent)' : 'var(--card-border)';
+      c.classList.toggle('changed', changed);
       const dl = c.querySelector('.rc-dlt');
       if (changed && s.prev != null) { dl.textContent = (s.cur > s.prev ? '+' : '−') + fmt1(Math.abs(s.cur - s.prev)); dl.style.color = 'var(--accent)'; }
-      else if (s.touched && s.cur != null && s.prev != null && !changed) { dl.textContent = 'igual'; dl.style.color = 'var(--green)'; }
-      else if (implied) { dl.textContent = 'igual'; dl.style.color = 'var(--green)'; }
+      else if ((s.touched && s.cur != null && s.prev != null && !changed) || implied) { dl.innerHTML = '<span class="tb tb-eq" aria-label="igual" style="margin:0;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 9.5h12M6 14.5h12"/></svg></span>'; dl.style.color = ''; }
       else if (!s.touched && s.prevDate) { dl.textContent = s.prevDate === isoNow ? 'hoy' : shortDateEs(s.prevDate); dl.style.color = 'var(--text-dim)'; }
       else { dl.textContent = ''; }
       const nt = c.querySelector('.rc-note');
@@ -6311,9 +6371,7 @@
       const activeDayIds = session ? (session.dayIds || (session.dayId ? [session.dayId] : [])) : [];
 
       let htmlHeader = `
-        <div style="font-size:0.8rem; font-weight:bold; color:var(--green); letter-spacing:0.8px; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
-          <span>Plan activo:</span> <span style="color:#ffffff;">${activeRoutine.name}</span>
-        </div>
+        <div style="font-size:0.72rem; font-weight:700; color:var(--text-dim); letter-spacing:0.4px; margin-bottom:8px;">${activeRoutine.name}</div>
       `;
 
 
@@ -6323,25 +6381,25 @@
         const isDayActive = session && activeDayIds.includes(day.id) && hasAnyLogs;
 
         const cardStyle = isDayActive 
-          ? 'border:2px solid var(--green); border-left:6px solid var(--green); background:var(--surface-1); box-shadow:0 0 14px rgba(62,224,184,0.35);'
+          ? '--gc:var(--accent); background:var(--surface-1); box-shadow:0 0 22px rgba(255,138,91,0.22);'
           : '';
 
         const statusTag = isDayActive
-          ? `<span style="background:rgba(62,224,184,0.15); color:var(--green); padding:2px 8px; border-radius:10px; font-weight:bold; font-size:0.75rem; margin-left:6px;">En marcha</span>`
+          ? `<span style="background:rgba(255,138,91,0.15); color:var(--accent); padding:2px 8px; border-radius:10px; font-weight:bold; font-size:0.75rem; margin-left:6px;">En marcha</span>`
           : '';
 
         return `
           <div class="card flex-between" style="${cardStyle} cursor:pointer; padding:14px 16px;" onclick="startDayWorkout(${activeRoutine.id}, ${day.id})">
             <div style="flex:1; padding-right:10px;">
               <div style="margin-bottom:6px;">
-                <strong class="it" style="font-size:1.25rem; display:flex; align-items:center; gap:9px; color:${isDayActive ? 'var(--green)' : 'var(--text)'};"><span style="width:9px; height:9px; border-radius:50%; flex:none; background:${day.color || 'var(--accent)'}; box-shadow:0 0 8px ${day.color || 'var(--accent)'};"></span>${day.name}</strong>
+                <strong class="it" style="font-size:1.25rem; display:flex; align-items:center; gap:9px; color:${isDayActive ? 'var(--accent)' : 'var(--text)'};"><span style="width:9px; height:9px; border-radius:50%; flex:none; background:${day.color || 'var(--accent)'}; box-shadow:0 0 8px ${day.color || 'var(--accent)'};"></span>${day.name}</strong>
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
                 <span style="background:var(--surface-2); border:1px solid var(--card-border); color:var(--text-dim); padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:bold;">${countEx} ejercicios</span>
                 ${statusTag}
               </div>
             </div>
-            <span style="color:${isDayActive ? 'var(--green)' : 'var(--text-dim)'}; display:flex;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+            <span style="color:${isDayActive ? 'var(--accent)' : 'var(--text-dim)'}; display:flex;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
           </div>
         `;
       }).join(''); 
@@ -6440,8 +6498,8 @@
         const isActive = r.isActive;
 
         const cardStyle = isActive 
-          ? 'border:2px solid var(--green);  background:var(--surface-1); box-shadow:0 0 12px rgba(62,224,184,0.25);'
-          : 'border:1px solid var(--card-border); border-left:6px solid var(--accent); background:var(--card-bg);';
+          ? '--gc:var(--accent);background:var(--surface-1); box-shadow:0 0 22px rgba(255,138,91,0.22);'
+          : '--gc:var(--accent); background:var(--card-bg);';
 
         return `
           <div class="card flex-between" 
@@ -6846,7 +6904,7 @@
 
         return `
           <div class="card day-drag-card" data-day-index="${dayIdx}" 
-               style="background:var(--surface-1); border:1px solid var(--card-border); border-left:6px solid ${day.color || 'var(--accent)'}; margin-bottom:12px; user-select:none; -webkit-user-select:none;"
+               style="background:var(--surface-1); --gc:${day.color || 'var(--accent)'}; margin-bottom:12px; user-select:none; -webkit-user-select:none;"
                onpointerdown="handleEditingDayPointerDown(${day.id})"
                onpointerup="handleEditingDayPointerCancel()"
                onpointercancel="handleEditingDayPointerCancel()"
@@ -7438,7 +7496,7 @@
         const forceOpen = searchVal.length > 0 || !!libOpenGroups[muscle];
 
         html += `
-          <div class="library-group-card" style="border-left:5px solid var(--accent);">
+          <div class="library-group-card" style="--gc:var(--accent);">
             <div class="library-group-header" onclick="toggleLibraryGroup(this, '${muscle}')">
               <span>${svgMuscleAccent}${muscle} <span style="background:var(--surface-2); border:1px solid var(--card-border); color:var(--text-dim); padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:bold; margin-left:6px;">${exList.length}</span></span>
               <span class="group-arrow">${forceOpen ? '▲' : '▼'}</span>
@@ -8320,7 +8378,7 @@
           const isBlockFinished = (tot > 0 && comp === tot);
           const safeBlock = currentBlock.replace(/'/g, "\'");
 
-          const blockBorderLeft = isBlockFinished ? '5px solid var(--green)' : '5px solid var(--accent)';
+          const blockBorderLeft = isBlockFinished ? 'var(--green)' : 'var(--accent)';
           const blockTitleColor = isBlockFinished ? 'var(--green)' : 'var(--accent)';
           const blockBadgeStyle = isBlockFinished 
             ? 'background:rgba(62,224,184,0.15); border:1px solid var(--green); color:var(--green);' 
@@ -8328,7 +8386,7 @@
           const checkMark = isBlockFinished ? ' <span style="font-size:0.85rem; color:var(--green); font-weight:bold;">✓</span>' : '';
 
           html += `
-            <div style="margin-top:14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; background:var(--surface-1); border:1px solid var(--card-border); border-left:${blockBorderLeft}; padding:10px 14px; border-radius:12px; cursor:pointer; user-select:none; -webkit-user-select:none;"
+            <div style="margin-top:14px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; background:var(--surface-1); --gc:${blockBorderLeft}; padding:10px 14px; border-radius:12px; cursor:pointer; user-select:none; -webkit-user-select:none;"
                  onpointerdown="handleSessionBlockPointerDown('${safeBlock}')"
                  onpointerup="handleSessionBlockPointerCancel()"
                  onpointercancel="handleSessionBlockPointerCancel()"
@@ -8358,14 +8416,14 @@
           if (isFullyCompleted) {
             badgeHtml = `<span style="background:rgba(62,224,184,0.15); color:var(--green); padding:2px 8px; border-radius:10px; font-weight:bold; font-size:0.75rem;">Completado (${setsDone}/${targetSets})</span>`;
           } else if (setsDone > 0) {
-            badgeHtml = `<span style="background:rgba(62,224,184,0.15); color:var(--green); padding:2px 8px; border-radius:10px; font-weight:bold; font-size:0.75rem;">En marcha (${setsDone}/${targetSets})</span>`;
+            badgeHtml = `<span style="background:rgba(255,138,91,0.15); color:var(--accent); padding:2px 8px; border-radius:10px; font-weight:bold; font-size:0.75rem;">En marcha (${setsDone}/${targetSets})</span>`;
           }
 
-          let cardStyle = 'border:1px solid var(--card-border); border-left:6px solid var(--accent); background:var(--card-bg);';
+          let cardStyle = 'background:var(--card-bg);';
           if (isFullyCompleted) {
-            cardStyle = 'border:2px solid var(--green); border-left:6px solid var(--green); background:var(--surface-1); box-shadow:0 0 12px rgba(62,224,184,0.25);';
+            cardStyle = '--gc:var(--green); background:var(--surface-1);';
           } else if (setsDone > 0) {
-            cardStyle = 'border:1px solid var(--card-border); border-left:6px solid var(--green); background:var(--surface-1);';
+            cardStyle = '--gc:var(--accent); background:var(--surface-1); box-shadow:0 0 22px rgba(255,138,91,0.22);';
           }
 
           const specText = isIso 
@@ -8377,7 +8435,7 @@
             ? `<span onclick="event.stopPropagation(); handleSessionExPointerCancel(); toggleSupersetWithNext('session', ${idx}, null);" aria-label="${ex.supersetWith ? 'Vinculado con: ' + ex.supersetWith : 'Vincular con el siguiente ejercicio (superserie)'}" style="padding:6px 4px; cursor:pointer; display:inline-flex; align-items:center;">${svgLinkIcon(!!ex.supersetWith)}</span>`
             : '';
 
-          html += isFullyCompleted ? `<div class="card flex-between ex-drag-card" data-index="${idx}" onpointerdown="handleSessionExPointerDown(${idx})" onpointerup="handleSessionExPointerCancel()" onpointercancel="handleSessionExPointerCancel()" onpointermove="lpMove(event, handleSessionExPointerCancel)" onclick="if(!sessionExLongPressTriggered) startWorkout(${idx})" style="border:1px solid var(--green); border-left:6px solid var(--green); background:var(--surface-1); user-select:none; -webkit-user-select:none; cursor:pointer; padding:8px 14px; margin-bottom:6px;"><div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;"><span class="drag-handle" onclick="event.stopPropagation(); handleSessionExPointerCancel();">⋮</span><strong style="font-size:1rem; color:var(--green); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ex.name}</strong></div><span style="color:var(--green); font-weight:bold; font-size:1.1rem;">✓</span>${linkIconHtml}<span class="icon-gear" onclick="event.stopPropagation(); handleSessionExPointerCancel(); openSessionExGearModal(${idx});" aria-label="Ajustar ejercicio" style="padding:6px 2px 6px 10px; cursor:pointer; display:inline-flex; align-items:center;">${svgGearDark}</span></div>` : `
+          html += isFullyCompleted ? `<div class="card flex-between ex-drag-card" data-index="${idx}" onpointerdown="handleSessionExPointerDown(${idx})" onpointerup="handleSessionExPointerCancel()" onpointercancel="handleSessionExPointerCancel()" onpointermove="lpMove(event, handleSessionExPointerCancel)" onclick="if(!sessionExLongPressTriggered) startWorkout(${idx})" style="border:1px solid var(--green); --gc:var(--green); background:var(--surface-1); user-select:none; -webkit-user-select:none; cursor:pointer; padding:8px 14px; margin-bottom:6px;"><div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;"><span class="drag-handle" onclick="event.stopPropagation(); handleSessionExPointerCancel();">⋮</span><strong style="font-size:1rem; color:var(--green); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ex.name}</strong></div><span style="color:var(--green); font-weight:bold; font-size:1.1rem;">✓</span>${linkIconHtml}<span class="icon-gear" onclick="event.stopPropagation(); handleSessionExPointerCancel(); openSessionExGearModal(${idx});" aria-label="Ajustar ejercicio" style="padding:6px 2px 6px 10px; cursor:pointer; display:inline-flex; align-items:center;">${svgGearDark}</span></div>` : `
             <div class="card flex-between ex-drag-card" 
                  data-index="${idx}" 
                  onpointerdown="handleSessionExPointerDown(${idx})"
@@ -8542,7 +8600,7 @@
               <span onclick="promptChangeRestTime()" style="background:var(--surface-1); border:1px solid var(--card-border); color:var(--accent); padding:4px 10px; border-radius:12px; font-size:0.8rem; font-weight:bold; cursor:pointer;">${svgTimerDim}${restSec}</span>
               ${noteBadgeHtml}
               ${viewToggleChip}
-              <span style="margin-left:auto; flex-shrink:0; background:var(--surface-1); border:1px solid var(--card-border); color:var(--green); padding:4px 0; border-radius:12px; font-size:0.8rem; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:4px; width:84px; box-sizing:border-box; white-space:nowrap; font-variant-numeric:tabular-nums;">${svgHourglass}<span id="header-session-timer-text">00:00</span></span>
+              <span style="margin-left:auto; flex-shrink:0; background:var(--surface-1); border:1px solid var(--card-border); color:var(--text); padding:4px 0; border-radius:12px; font-size:0.8rem; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:4px; width:84px; box-sizing:border-box; white-space:nowrap; font-variant-numeric:tabular-nums;">${svgHourglass}<span id="header-session-timer-text">00:00</span></span>
             </div>
           </div>
         `;
@@ -8560,7 +8618,7 @@
               <span onclick="promptChangeRestTime()" style="background:var(--surface-1); border:1px solid var(--card-border); color:var(--accent); padding:4px 10px; border-radius:12px; font-size:0.8rem; font-weight:bold; cursor:pointer;">${svgTimerDim}${restS}</span>
               ${noteBadgeHtml}
               ${viewToggleChip}
-              <span style="margin-left:auto; flex-shrink:0; background:var(--surface-1); border:1px solid var(--card-border); color:var(--green); padding:4px 0; border-radius:12px; font-size:0.8rem; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:4px; width:84px; box-sizing:border-box; white-space:nowrap; font-variant-numeric:tabular-nums;">${svgHourglass}<span id="header-session-timer-text">00:00</span></span>
+              <span style="margin-left:auto; flex-shrink:0; background:var(--surface-1); border:1px solid var(--card-border); color:var(--text); padding:4px 0; border-radius:12px; font-size:0.8rem; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:4px; width:84px; box-sizing:border-box; white-space:nowrap; font-variant-numeric:tabular-nums;">${svgHourglass}<span id="header-session-timer-text">00:00</span></span>
             </div>
           </div>
         `;
@@ -9598,9 +9656,9 @@ function openEditHistorySetModal(type, idx) {
       } else {
         // MODO 2: TARJETAS
         html += `
-          <div style="background:var(--card-bg); border-radius:14px; margin-bottom:12px; border:1.5px solid var(--green); border-left:6px solid var(--green); box-shadow:0 0 12px rgba(62,224,184,0.25); overflow:hidden;">
+          <div style="background:var(--card-bg); border-radius:14px; margin-bottom:12px; --gc:var(--accent); box-shadow:0 0 22px rgba(255,138,91,0.22); overflow:hidden;">
             <div style="background:var(--surface-1); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--card-border);">
-              <strong style="color:var(--green); font-size:0.95rem; cursor:pointer;" 
+              <strong style="color:var(--accent); font-size:0.95rem; cursor:pointer;" 
                              onpointerdown="handlePointerDown('today_header', 0)" 
                              onpointerup="handlePointerCancel()" 
                              onpointercancel="handlePointerCancel()" 
@@ -9715,7 +9773,7 @@ function openEditHistorySetModal(type, idx) {
 
             if (isIso) {
               html += `
-                <div style="background:var(--card-bg); border-radius:14px; margin-bottom:12px; border:1px solid var(--card-border); border-left:6px solid var(--red); overflow:hidden;">
+                <div style="background:var(--card-bg); border-radius:14px; margin-bottom:12px; --gc:var(--red); overflow:hidden;">
                   <div style="background:var(--surface-1); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--card-border);">
                     <strong class="rel-day-tag is-past" onclick="showDateInfo('${dateStr}')">${relInfo.label}</strong>
                     <span style="color:var(--text-dim); font-size:0.8rem;">${dayNoteBtn(normalizeDate(dateStr))}${sessSets.length} series</span>
@@ -9757,7 +9815,7 @@ function openEditHistorySetModal(type, idx) {
               const ieScore = calculateIE(avgRM, avgRest, state.activeExObj.rest);
 
               html += `
-                <div style="background:var(--card-bg); border-radius:14px; margin-bottom:12px; border:1px solid var(--card-border); border-left:6px solid var(--red); overflow:hidden;">
+                <div style="background:var(--card-bg); border-radius:14px; margin-bottom:12px; --gc:var(--red); overflow:hidden;">
                   <div style="background:var(--surface-1); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--card-border);">
                     <strong class="rel-day-tag is-past" onclick="showDateInfo('${dateStr}')">${relInfo.label}</strong>
                     <div style="display:flex; gap:6px;">
@@ -10260,7 +10318,7 @@ function openEditHistorySetModal(type, idx) {
       const info = an.phase ? PHASE_INFO[an.phase.type] : null;
       const hrs = Math.floor(dMins / 60);
       const timeTxt = hrs > 0 ? hrs + 'h ' + (dMins % 60) + 'm' : dMins + ' min';
-      vEl.innerHTML = '<div class="card" style="border-left:6px solid ' + an.color + '; padding:16px; margin-bottom:10px;">'
+      vEl.innerHTML = '<div class="card" style="--gc:' + an.color + '; padding:16px; margin-bottom:10px;">'
         + '<div style="font-size:1.35rem; font-weight:bold; color:' + an.color + '; margin-bottom:4px;">' + an.label + '</div>'
         + '<div style="font-size:0.95rem; color:var(--text); line-height:1.4;">' + an.reason + '</div>'
         + '<div style="margin-top:10px; font-size:0.8rem; color:var(--text-dim);">' + timeTxt + ' · ' + tS + ' series · ' + Math.round(tV).toLocaleString('es-ES') + ' kg'
@@ -10410,7 +10468,7 @@ function openEditHistorySetModal(type, idx) {
         msgs.push({ c: 'var(--yellow)', t: 'Esfuerzo máximo con varias series por hacer: considera bajar peso o reps.' });
       }
       msgs.sort((a, b) => (a.c === 'var(--red)' ? 0 : 1) - (b.c === 'var(--red)' ? 0 : 1));
-      el.innerHTML = msgs.slice(0, 2).map(m => '<div onclick="this.remove()" style="border-left:4px solid ' + m.c + '; background:var(--surface-1); border-radius:8px; padding:6px 10px; margin-bottom:6px; font-size:0.78rem; line-height:1.35; color:var(--text); flex-shrink:0;">' + m.t + '</div>').join('');
+      el.innerHTML = msgs.slice(0, 2).map(m => '<div onclick="this.remove()" style="--gc:' + m.c + '; background:var(--surface-1); border-radius:8px; padding:6px 10px; margin-bottom:6px; font-size:0.78rem; line-height:1.35; color:var(--text); flex-shrink:0;">' + m.t + '</div>').join('');
     }
     function renderSessionAlert() {
       const el = document.getElementById('session-alert');
@@ -10431,7 +10489,7 @@ function openEditHistorySetModal(type, idx) {
       const goodCtx = chk.sleep >= 3 && chk.energy >= 4;
       let msg = 'Hoy vas por debajo de lo habitual en ' + down + ' de ' + evaluated + ' ejercicios' + (low.length ? ' (' + low[0] + ')' : '') + '. Para encarrilar el día: baja un 5-10% el peso o quita una serie del último ejercicio.';
       if (!low.length && goodCtx) msg += ' Con buen descanso puede ser fatiga acumulada: valora una semana de descarga.';
-      el.innerHTML = '<div class="card" style="border-left:6px solid var(--yellow); padding:12px 16px;"><div style="font-size:0.78rem; font-weight:bold; letter-spacing:0.6px; color:var(--yellow); margin-bottom:4px;">AVISO</div><div style="font-size:0.9rem; line-height:1.4;">' + msg + '</div></div>';
+      el.innerHTML = '<div class="card" style="--gc:var(--yellow); padding:12px 16px;"><div style="font-size:0.78rem; font-weight:bold; letter-spacing:0.6px; color:var(--yellow); margin-bottom:4px;">AVISO</div><div style="font-size:0.9rem; line-height:1.4;">' + msg + '</div></div>';
     }
 
     // ===== V4.68: TENDENCIAS (últimas 4 semanas) =====
@@ -11383,7 +11441,7 @@ function openEditHistorySetModal(type, idx) {
 
         if (exList.length > 0 || !searchVal) {
           html += `
-            <div class="library-group-card" style="border-left:5px solid var(--accent);">
+            <div class="library-group-card" style="--gc:var(--accent);">
               <div class="library-group-header" onclick="toggleLibraryGroup(this)">
                 <span>${svgMuscleAccent}${muscle} <span style="background:var(--surface-2); border:1px solid var(--card-border); color:var(--text-dim); padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:bold; margin-left:6px;">${exList.length}</span></span>
                 <span class="group-arrow">${forceOpen ? '▲' : '▼'}</span>
@@ -11913,8 +11971,8 @@ function openEditHistorySetModal(type, idx) {
       scale: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 9a5 5 0 0 1 8 0l-2 2a2.5 2.5 0 0 0-4 0z"/>',
       ruler: '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
       cam: '<path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/>',
-      up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
-      down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+      up: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+      down: '<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
       eq: '<path d="M6 9.5h12M6 14.5h12"/>',
       trophy: '<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8"/>'
     };
@@ -11985,6 +12043,9 @@ function openEditHistorySetModal(type, idx) {
       else if (bVis('view-routines')) on = 'gym';
       const show = !!on && !timerOpen;
       nav.classList.toggle('hidden', !show);
+      nav.style.zIndex = String(Math.max(1900, (typeof modalZIndexCounter === 'number' ? modalZIndexCounter : 2000) + 5));
+      const pb = nav.querySelector('[data-k="prog"] svg'), ph = getCurrentPhase(), dn = !!(ph && ph.type === 'deficit');
+      if (pb && pb.dataset.dn !== String(dn)) { pb.dataset.dn = String(dn); pb.innerHTML = BI[dn ? 'down' : 'up']; }
       document.body.classList.toggle('has-nav', show);
       nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === on));
     }
@@ -12066,7 +12127,7 @@ function openEditHistorySetModal(type, idx) {
         if (day) {
           const nEx = (day.exercises || []).length;
           const nSets = (day.exercises || []).reduce((a, e) => a + (parseInt(e.sets) || 0), 0);
-          hoy = '<div style="display:flex; justify-content:space-between; align-items:center;"><div class="lbl">Hoy toca</div><span class="hm-chip">' + (routine.name || '') + '</span></div>'
+          hoy = '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px;"><div class="lbl">Hoy toca</div><span style="font-size:0.68rem; color:var(--text-dim); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (routine.name || '') + '</span></div>'
             + '<div class="it" style="font-size:1.9rem; margin:6px 0 4px; display:flex; align-items:center; gap:10px;"><span style="width:10px; height:10px; border-radius:50%; background:' + (day.color || 'var(--accent)') + '; flex:none;"></span>' + day.name + '</div>'
             + '<div style="font-size:0.8rem; color:var(--text-dim);">' + nEx + ' ejercicios · ' + nSets + ' series</div>'
             + weekHtml() + '<button class="btn" style="margin-top:14px; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="homeStart(' + routine.id + ',' + day.id + ')">' + bIcon('play', 16) + ' Empezar entreno</button>';
@@ -12113,8 +12174,8 @@ function openEditHistorySetModal(type, idx) {
         const info = PHASE_INFO[ph.type];
         const days = Math.max(0, Math.round((parseDateStr(today) - parseDateStr(ph.start)) / 86400000));
         const wk = Math.floor(days / 7) + 1;
-        fHtml += '<div class="it hm-big" style="margin-top:12px; color:' + info.color + ';">' + info.label + '</div><div style="font-size:0.72rem; color:var(--text-dim); margin:4px 0 10px;">Semana ' + wk + ' · ' + days + ' días</div>'
-          + '<div class="hm-bar" style="margin-top:auto;"><i style="width:' + Math.min(100, Math.round(days / 84 * 100)) + '%; ' + (ph.type === 'deficit' ? 'background:var(--green);' : '') + '"></i></div>';
+        fHtml += '<div class="it hm-big" style="margin-top:12px; color:' + info.color + ';">' + info.label + '</div><div style="font-size:0.72rem; color:var(--text-dim); margin:4px 0 0;">Semana ' + wk + ' · ' + days + ' días</div>'
+          + '<div style="margin-top:auto; align-self:flex-end; color:' + info.color + '; filter:drop-shadow(0 0 8px ' + info.color + ');">' + bIcon(ph.type === 'deficit' ? 'down' : 'up', 40, 2.4) + '</div>';
       } else fHtml += '<div style="color:var(--text-dim); font-size:0.8rem; margin-top:12px;">Sin fase marcada</div>';
 
       h += '<div class="hm-grid">'
@@ -12177,7 +12238,7 @@ function openEditHistorySetModal(type, idx) {
       const disp = document.getElementById('timer-display'); if (!disp) return;
       const wrap = document.createElement('div'); wrap.className = 'tring';
       const R = 115, C = 2 * Math.PI * R;
-      wrap.innerHTML = '<svg width="250" height="250"><defs><linearGradient id="trg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient></defs><circle cx="125" cy="125" r="' + R + '" fill="none" stroke="#ffffff12" stroke-width="10"/><circle id="tr-arc" cx="125" cy="125" r="' + R + '" fill="none" stroke="url(#trg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 ' + C + '" style="filter:drop-shadow(0 0 8px #ff7a4566)"/></svg><div id="tr-sub"></div>';
+      wrap.innerHTML = '<svg width="250" height="250" viewBox="0 0 250 250"><defs><linearGradient id="trg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient></defs><circle cx="125" cy="125" r="' + R + '" fill="none" stroke="#ffffff12" stroke-width="10"/><circle id="tr-arc" cx="125" cy="125" r="' + R + '" fill="none" stroke="url(#trg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 ' + C + '" style="filter:drop-shadow(0 0 8px #ff7a4566)"/></svg><div id="tr-sub"></div>';
       disp.parentNode.insertBefore(wrap, disp); wrap.appendChild(disp);
       const _ut = updateTimerDisplay;
       updateTimerDisplay = function () {
@@ -12188,7 +12249,7 @@ function openEditHistorySetModal(type, idx) {
         arc.setAttribute('stroke-dasharray', (C * p) + ' ' + C);
         arc.setAttribute('stroke', over ? '#ffc85a' : 'url(#trg)');
         arc.style.filter = over ? 'drop-shadow(0 0 8px #ffc85a66)' : 'drop-shadow(0 0 8px #ff7a4566)';
-        if (sub) { const x = el - tg; sub.className = over ? 'over' : ''; sub.textContent = over ? 'Superado +' + String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0') : 'Descanso'; }
+        if (sub) { const x = el - tg; sub.className = over ? 'over' : ''; sub.textContent = over ? 'Superado +' + String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0') : ''; }
       };
     })();
 
