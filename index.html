@@ -807,7 +807,7 @@
     .tech-dot-btn.dot-grey { --c: #8d99ae; } .tech-dot-btn.dot-green { --c: var(--green); } .tech-dot-btn.dot-yellow { --c: var(--yellow); } .tech-dot-btn.dot-red { --c: var(--red); }
     .tech-dot-btn, .dc-dot { position: relative; border: none !important; opacity: 1 !important; background: color-mix(in srgb, var(--c) 9%, transparent) !important; box-shadow: none; }
     .tech-dot-btn::after, .dc-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; padding: 2.5px; pointer-events: none;
-      background: linear-gradient(140deg, var(--c), color-mix(in srgb, var(--c) 30%, transparent) 55%, color-mix(in srgb, var(--c) 65%, transparent));
+      background: linear-gradient(140deg, color-mix(in srgb, var(--c) 95%, transparent), color-mix(in srgb, var(--c) 30%, transparent) 35%, #ffffff1a 60%, #ffffff0d);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
     .tech-dot-btn.selected, .dc-dot.selected { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 80%, #000), var(--c) 45%, color-mix(in srgb, var(--c) 65%, #fff)) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent) !important; }
     .tech-dot-btn.selected::after, .dc-dot.selected::after { content: none; }
@@ -817,9 +817,7 @@
     button[style*="border-radius:50%; background:#"], button[style*="border-radius:50%; background:rgb"] { background-image: linear-gradient(135deg, #00000038, #00000000 45%, #ffffff47) !important; }
     /* Menú inferior: cristal transparente; Progreso rojo en déficit */
     #bnav { background: linear-gradient(155deg, #ffffff10, #ffffff05) !important; backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
-    #bnav button.on.dn { color: var(--red); }
-    #bnav button.on.dn::before { background: #ff5d73; }
-    #bnav button.on.dn svg { filter: drop-shadow(0 0 4px #ff5d7366); }
+    #bnav button.on.dn svg { color: var(--red); filter: drop-shadow(0 0 4px #ff5d7366); }
     /* Ventanas: mismo brillo en esquina que los bloques */
     .modal-box { border-color: transparent !important; }
     .modal-box::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: var(--lightborder);
