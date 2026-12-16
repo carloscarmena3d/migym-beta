@@ -1,6 +1,6 @@
 // MiGymApp BETA - Service Worker (versión de prueba del nuevo diseño)
 // Solo controla la carpeta /beta/. Nunca borra las cachés de la app real.
-const CACHE = 'migymapp-beta-7';
+const CACHE = 'migymapp-beta-8';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
