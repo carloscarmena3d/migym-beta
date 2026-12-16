@@ -802,6 +802,20 @@
     #timer-inputs-panel .picker-val { font-size: 1.7rem; }
     #timer-inputs-panel input[type="text"] { padding: 9px 12px; }
     #timer-inputs-panel > div > div:first-child, #timer-inputs-panel span[style*="font-size: 0.85rem"] { text-transform: uppercase; letter-spacing: 1.2px; font-size: 0.64rem !important; font-weight: 800; color: var(--text-dim); }
+    /* ===== Ronda 6 ===== */
+    /* Pantallas completas (Nutrición, Actividad, Progreso…): sin brillo de esquina en el borde de la pantalla */
+    .modal-overlay.blk .modal-box::after { content: none !important; }
+    /* Botones secundarios: siempre cristal con brillo, texto blanco e icono naranja */
+    .btn-secondary, .btn[style*="var(--card-border)"], .btn[style*="var(--surface"] { background: var(--glass) !important; color: var(--text) !important; box-shadow: none !important; position: relative; }
+    .btn-secondary::after, .btn[style*="var(--card-border)"]::after, .btn[style*="var(--surface"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: var(--lightborder);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+    .btn > svg { stroke: #1a0d06; }
+    .btn-secondary > svg, .btn[style*="var(--card-border)"] > svg, .btn[style*="var(--surface"] > svg { stroke: var(--accent); }
+    .btn[style*="var(--red)"] { background: linear-gradient(135deg, #ff4d66, #ff8a9a) !important; color: #1a0710 !important; }
+    .btn[style*="var(--red)"] > svg { stroke: #1a0710; }
+    /* Botón con icono y texto: icono a la izquierda, texto centrado, sin montarse */
+    .btn.ib { position: relative; display: flex !important; align-items: center; justify-content: center !important; padding-left: 52px !important; padding-right: 52px !important; text-align: center; }
+    .btn.ib > svg:first-child { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); margin: 0 !important; }
     /* ===== Ronda 4 ===== */
     /* Círculos de elegir (técnica, estado de hoy): borde en degradado como los bloques; al pulsar se rellenan */
     .tech-dot-btn.dot-grey { --c: #8d99ae; } .tech-dot-btn.dot-green { --c: var(--green); } .tech-dot-btn.dot-yellow { --c: var(--yellow); } .tech-dot-btn.dot-red { --c: var(--red); }
@@ -3355,8 +3369,7 @@
       options.forEach(opt => {
         const btn = document.createElement('button');
         btn.className = 'btn';
-        btn.style.background = opt.danger ? 'var(--red)' : 'var(--card-border)';
-        btn.style.color = '#fff';
+        if (opt.danger) btn.style.background = 'var(--red)'; else btn.classList.add('btn-secondary');
         btn.innerText = opt.label;
         btn.onclick = function() {
           closeModal('modal-action-sheet');
@@ -4499,7 +4512,7 @@
       c.querySelector('.rc-val').style.color = changed ? 'var(--accent)' : (fromOtherDay && !s.touched && !implied ? 'var(--text-dim)' : 'var(--text)');
       c.classList.toggle('changed', changed);
       const dl = c.querySelector('.rc-dlt');
-      if (changed && s.prev != null) { dl.textContent = (s.cur > s.prev ? '+' : '−') + fmt1(Math.abs(s.cur - s.prev)); dl.style.color = 'var(--accent)'; }
+      if (changed && s.prev != null) { dl.textContent = (s.cur > s.prev ? '+' : '−') + fmt1(Math.abs(s.cur - s.prev)); dl.style.color = s.cur > s.prev ? 'var(--yellow)' : 'var(--red)'; }
       else if ((s.touched && s.cur != null && s.prev != null && !changed) || implied) { dl.innerHTML = '<span class="tb tb-eq" aria-label="igual" style="margin:0;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 9.5h12M6 14.5h12"/></svg></span>'; dl.style.color = ''; }
       else if (!s.touched && s.prevDate) { dl.textContent = s.prevDate === isoNow ? 'hoy' : shortDateEs(s.prevDate); dl.style.color = 'var(--text-dim)'; }
       else { dl.textContent = ''; }
@@ -5464,7 +5477,7 @@
       const wd = baDelta(['w'], start), cd = baDelta(['waist'], start);
       const ad = baDelta(['armLeftFlexed', 'armRightFlexed'], start), td = baDelta(['thighLeft', 'thighRight'], start);
       const sgn = d => (d > 0 ? '+' : d < 0 ? '−' : '') + fmt1(Math.abs(d));
-      const line = (l, d, u) => d === null ? '' : `<div style="display:flex; justify-content:space-between; font-size:0.9rem; padding:5px 0; border-bottom:1px solid var(--card-border);"><span style="${dim}">${l}</span><span>${sgn(d)} ${u}</span></div>`;
+      const line = (l, d, u) => d === null ? '' : `<div style="display:flex; justify-content:space-between; font-size:0.9rem; padding:5px 0; border-bottom:1px solid var(--card-border);"><span style="${dim}">${l}</span><span style="font-weight:bold; color:${d > 0 ? 'var(--yellow)' : d < 0 ? 'var(--red)' : 'var(--text)'};">${sgn(d)} ${u}</span></div>`;
       const limbs = [ad, td].filter(x => x !== null);
       const limb = limbs.length ? limbs.reduce((a, b) => a + b, 0) / limbs.length : null;
       let read = '';
@@ -12315,6 +12328,17 @@ function openEditHistorySetModal(type, idx) {
       };
     })();
 
+
+    // Botones con icono + texto: marcar para colocar el icono a la izquierda sin pisar el texto
+    (function () {
+      const mark = root => (root.querySelectorAll ? root.querySelectorAll('.btn') : []).forEach(b => {
+        const f = b.firstElementChild;
+        const ok = f && f.tagName && f.tagName.toLowerCase() === 'svg' && b.firstChild === f || (f && f.tagName && f.tagName.toLowerCase() === 'svg' && !(b.firstChild.textContent || '').trim());
+        b.classList.toggle('ib', !!(ok && (b.textContent || '').trim()));
+      });
+      mark(document);
+      try { new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.classList && n.classList.contains('btn')) mark(n.parentNode || document); else mark(n); } }))).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    })();
     // ---------- Descanso con aro ----------
     (function () {
       const disp = document.getElementById('timer-display'); if (!disp) return;
