@@ -588,11 +588,11 @@
     body.has-nav { padding-bottom: 100px; }
 
     /* Fondo animado: manchas desenfocadas + líneas orgánicas */
-    #fx { position: fixed; inset: 0; overflow: hidden; z-index: -2; pointer-events: none; opacity: var(--fxb, .65); }
+    #fx { position: fixed; left: 0; top: 0; width: 100%; height: var(--fxh, 100lvh); overflow: hidden; z-index: -2; pointer-events: none; opacity: var(--fxb, .65); }
     #fx .b { position: absolute; border-radius: 50%; filter: blur(50px); animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
     #fx .b1 { width: 250px; height: 220px; right: -60px; top: 70px; background: #ff7a45; opacity: .30; animation-name: fxm1; animation-duration: 40s; }
-    #fx .b2 { width: 270px; height: 250px; left: -120px; top: 45%; background: #3b5fc0; opacity: .34; animation-name: fxm2; animation-duration: 48s; }
-    #fx .b3 { width: 210px; height: 190px; right: -40px; top: 72%; background: #ff7a45; opacity: .20; animation-name: fxm3; animation-duration: 56s; }
+    #fx .b2 { width: 270px; height: 250px; left: -120px; top: calc(var(--fxh, 100lvh) * .45); background: #3b5fc0; opacity: .34; animation-name: fxm2; animation-duration: 48s; }
+    #fx .b3 { width: 210px; height: 190px; right: -40px; top: calc(var(--fxh, 100lvh) * .72); background: #ff7a45; opacity: .20; animation-name: fxm3; animation-duration: 56s; }
     #fx .b4 { width: 160px; height: 160px; left: 30px; top: 40px; background: #7a4bd0; opacity: .16; animation-name: fxm4; animation-duration: 64s; }
     #fx canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     body.fx-still #fx .b { animation-play-state: paused; }
@@ -795,7 +795,7 @@
         <span>Rutinas</span>
       </div>
       <div class="tool-btn" onclick="openExerciseLibrary()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"></path><path d="M6.5 17.5h11"></path><path d="M3 10v4"></path><path d="M21 10v4"></path><path d="M5 8v8"></path><path d="M19 8v8"></path><path d="M8 12h8"></path></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-35 12 12)"><path d="M7.2 6v12M16.8 6v12M3.8 9.2v5.6M20.2 9.2v5.6M7.2 12h9.6"></path></g></svg>
         <span>Ejercicios</span>
       </div>
       <div class="tool-btn" onclick="openStatsMenu()">
@@ -2125,7 +2125,7 @@
     const svgNoteDim = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; display:inline-block;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
     const svgTimerDim = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; display:inline-block; margin-right:2px;"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2"></path><path d="M12 2v2"></path><path d="M10 2h4"></path></svg>`;
     const svgCalendarDim = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; display:inline-block; margin-right:4px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
-    const svgMuscleAccent = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; display:inline-block; margin-right:4px;"><path d="M6.5 6.5h11"></path><path d="M6.5 17.5h11"></path><path d="M3 10v4"></path><path d="M21 10v4"></path><path d="M5 8v8"></path><path d="M19 8v8"></path><path d="M8 12h8"></path></svg>`;
+    const svgMuscleAccent = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; display:inline-block; margin-right:4px;"><g transform="rotate(-35 12 12)"><path d="M7.2 6v12M16.8 6v12M3.8 9.2v5.6M20.2 9.2v5.6M7.2 12h9.6"></path></g></svg>`;
     const svgStarYellow = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffc85a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; display:inline-block; margin-right:4px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
     const svgEqualYellow = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffc85a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; display:inline-block; margin-right:3px;"><line x1="5" y1="9" x2="19" y2="9"></line><line x1="5" y1="15" x2="19" y2="15"></line></svg>`;
     const svgSwapGreen = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; display:inline-block; margin-right:6px;"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>`;
@@ -11923,10 +11923,19 @@ function openEditHistorySetModal(type, idx) {
     // ---------- Fondo animado ----------
     function fxGet() { let s = null; try { s = JSON.parse(localStorage.getItem('gym_fx') || 'null'); } catch (e) {} s = s || {}; return { b: (typeof s.b === 'number') ? s.b : 65, anim: s.anim !== false }; }
     function fxSave(s) { try { localStorage.setItem('gym_fx', JSON.stringify(s)); } catch (e) {} }
-    let fxTimer = null;
+    let fxTimer = null, fxH = 0, fxW = 0;
+    // El fondo tiene un tamaño fijo (el de la pantalla entera) y nunca se encoge: así no se mueve
+    // cuando sale el teclado o cambia el alto de la ventana.
+    function fxSize() {
+      const w = window.innerWidth, h = Math.max(window.innerHeight, (window.screen && screen.height) || 0);
+      if (w !== fxW) { fxW = w; fxH = h; } else if (h > fxH) fxH = h; else return false;
+      document.documentElement.style.setProperty('--fxh', fxH + 'px');
+      return true;
+    }
     function fxDraw(t) {
       const cv = document.getElementById('fx-lines'); if (!cv) return;
-      const W0 = window.innerWidth, H0 = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (!fxH) fxSize();
+      const W0 = fxW, H0 = fxH, dpr = Math.min(2, window.devicePixelRatio || 1);
       if (cv.width !== Math.round(W0 * dpr) || cv.height !== Math.round(H0 * dpr)) { cv.width = Math.round(W0 * dpr); cv.height = Math.round(H0 * dpr); }
       const g = cv.getContext('2d'), sc = W0 / 393;
       g.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0); g.clearRect(0, 0, 393, H0 / sc);
@@ -11957,7 +11966,7 @@ function openEditHistorySetModal(type, idx) {
       loop();
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) fxApply(); });
-    window.addEventListener('resize', () => fxDraw(Date.now() / 1000));
+    window.addEventListener('resize', () => { if (fxSize()) fxDraw(Date.now() / 1000); });
     function fxSetBright(v) { const s = fxGet(); s.b = Math.max(0, Math.min(100, +v)); fxSave(s); document.documentElement.style.setProperty('--fxb', (s.b / 100).toFixed(2)); const l = document.getElementById('fx-b-val'); if (l) l.textContent = s.b + '%'; }
     function fxSetAnim(on) { const s = fxGet(); s.anim = !!on; fxSave(s); fxApply(); }
 
