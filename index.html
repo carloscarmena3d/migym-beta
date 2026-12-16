@@ -590,10 +590,10 @@
     /* Fondo animado: manchas desenfocadas + líneas orgánicas */
     #fx { position: fixed; left: 0; top: 0; width: 100%; height: var(--fxh, 100lvh); overflow: hidden; z-index: -2; pointer-events: none; opacity: var(--fxb, .65); }
     #fx .b { position: absolute; border-radius: 50%; filter: blur(50px); animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
-    #fx .b1 { width: 250px; height: 220px; right: -60px; top: 70px; background: #ff7a45; opacity: .30; animation-name: fxm1; animation-duration: 40s; }
-    #fx .b2 { width: 270px; height: 250px; left: -120px; top: calc(var(--fxh, 100lvh) * .45); background: #3b5fc0; opacity: .34; animation-name: fxm2; animation-duration: 48s; }
-    #fx .b3 { width: 210px; height: 190px; right: -40px; top: calc(var(--fxh, 100lvh) * .72); background: #ff7a45; opacity: .20; animation-name: fxm3; animation-duration: 56s; }
-    #fx .b4 { width: 160px; height: 160px; left: 30px; top: 40px; background: #7a4bd0; opacity: .16; animation-name: fxm4; animation-duration: 64s; }
+    #fx .b1 { width: 250px; height: 220px; right: -60px; top: 70px; background: #ff7a45; opacity: .30; animation-name: fxm1; animation-duration: 20s; }
+    #fx .b2 { width: 270px; height: 250px; left: -120px; top: calc(var(--fxh, 100lvh) * .45); background: #3b5fc0; opacity: .34; animation-name: fxm2; animation-duration: 24s; }
+    #fx .b3 { width: 210px; height: 190px; right: -40px; top: calc(var(--fxh, 100lvh) * .72); background: #ff7a45; opacity: .20; animation-name: fxm3; animation-duration: 28s; }
+    #fx .b4 { width: 160px; height: 160px; left: 30px; top: 40px; background: #7a4bd0; opacity: .16; animation-name: fxm4; animation-duration: 32s; }
     #fx canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     body.fx-still #fx .b { animation-play-state: paused; }
     @keyframes fxm1 { 0%,100% { transform: translate(0,0) scale(1) } 25% { transform: translate(-70px,90px) scale(1.12) } 50% { transform: translate(-20px,200px) scale(.92) } 75% { transform: translate(40px,90px) scale(1.06) } }
@@ -723,7 +723,7 @@
     .set-row { background: var(--glass); border: 1px solid #ffffff12; padding: 14px; border-radius: 16px; margin-bottom: 12px; }
     input[type="range"].fx-range { width: 100%; accent-color: var(--accent); margin-top: 10px; }
     /* ===== Ajustes de estética v2: mismo cristal y brillo en todos los bloques ===== */
-    :root { --cold: #8c9eff; }
+    :root { --cold: var(--red); }
     [style*="background:var(--surface-1)"], [style*="background: var(--surface-1)"],
     [style*="background:var(--card-bg)"], [style*="background: var(--card-bg)"], [style*="background-color:var(--card-bg)"], [style*="background-color: var(--card-bg)"],
     .chart-tab-btn:not(.active), .view-switch-btn, .comp-box, .modal-box .card {
@@ -751,9 +751,33 @@
     .chart-tab-btn:not(.active) { color: var(--text-dim); }
 
     /* Bloques que pasan por detrás de los botones de abajo (Guardar, Analizar…) */
-    .modal-overlay.blk div[style*="overflow-y:auto"]:has(+ .btn:last-child) { padding-bottom: 72px; }
-    .modal-overlay.blk div[style*="overflow-y:auto"] + .btn:last-child { margin-top: -44px !important; position: relative; z-index: 3; }
 
+    /* ===== Ajustes v3 ===== */
+    /* Todos los + y − iguales: círculo transparente con borde fino y signo blanco */
+    .pm-btn { background: linear-gradient(160deg, #ffffff1c, #ffffff08) !important; box-shadow: inset 0 0 0 1px #ffffff1f !important; border: none !important; color: var(--text) !important;
+      border-radius: 50% !important; padding: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; font-weight: 400 !important; line-height: 1; flex-shrink: 0; font-style: normal; text-transform: none; }
+    .pm-btn:active { background: #ffffff24 !important; }
+    .pm-btn::after { content: none !important; }
+    /* Botones con icono: icono a la izquierda, texto centrado */
+    .tool-btn { position: relative; justify-content: center; padding-left: 46px; padding-right: 14px; text-align: center; }
+    .tool-btn > svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); }
+    .tool-btn > span { flex: 1; text-align: center; }
+    .btn:has(> svg + span), .btn:has(> span + svg) { position: relative; justify-content: center !important; }
+    .btn:has(> svg + span) > svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); margin: 0 !important; }
+    .btn:has(> svg + span) > span { text-align: center; }
+    /* Cápsulas: etiquetas y botones pequeños con los extremos redondos */
+    span[style*="border-radius"]:not(.tb), .chip-btn, .btn-small, .btn-time-adj, .view-switch-btn, .hm-chip,
+    button[style*="padding:4px"], button[style*="padding: 4px"], button[style*="padding:6px"], button[style*="padding: 6px"], button[style*="padding:5px"], button[style*="padding:3px"] { border-radius: 999px !important; }
+    /* Descanso: reiniciar en la misma fila */
+    #timer-screen .time-adjust-bar { align-items: center; gap: 8px; }
+    #timer-screen .time-adjust-bar .btn-time-adj.tr-reset { width: 34px; height: 34px; padding: 0; display: flex; align-items: center; justify-content: center; }
+    #timer-screen .time-adjust-bar .btn-time-adj.tr-reset svg { width: 18px; height: 18px; }
+    /* Bloques (Nutrición, Actividad, Progreso, Calendario): el contenido sigue hasta abajo por detrás del menú */
+    .modal-overlay.blk > .modal-box[style*="display:flex"] { padding-bottom: 0; }
+    .modal-overlay.blk > .modal-box[style*="display:flex"] div[style*="overflow-y:auto"] { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+    .modal-overlay.blk > .modal-box[style*="display:flex"] div:has(> div[style*="overflow-y:auto"] + .btn:last-child) { position: relative; }
+    .modal-overlay.blk > .modal-box[style*="display:flex"] div[style*="overflow-y:auto"]:has(+ .btn:last-child) { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
+    .modal-overlay.blk > .modal-box[style*="display:flex"] div[style*="overflow-y:auto"] + .btn:last-child { position: absolute !important; left: 0; right: 0; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); margin: 0 !important; z-index: 3; }
     /* Letra igual que en Inicio */
     .kpi-title, .modal-box label:not([style*="display:flex"]):not([style*="display: flex"]) { text-transform: uppercase; letter-spacing: 1px; font-size: 0.66rem; font-weight: 800; color: var(--text-dim); }
     h3 { font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -0.2px; }
@@ -776,9 +800,6 @@
     #timer-inputs-panel .tech-dot-btn { width: 38px; height: 38px; }
     #timer-inputs-panel .clean-picker { margin: 2px 0; gap: 22px; }
     #timer-inputs-panel .picker-val { font-size: 1.7rem; }
-    #timer-inputs-panel .num-btn { background: none !important; box-shadow: none !important; width: 40px; height: 40px; font-size: 2rem; font-weight: 500; }
-    #timer-inputs-panel .num-btn:first-child, #timer-inputs-panel .clean-picker > .num-btn:first-of-type { color: var(--text); }
-    #timer-inputs-panel .clean-picker > .num-btn:last-of-type { color: var(--accent); }
     #timer-inputs-panel input[type="text"] { padding: 9px 12px; }
     #timer-inputs-panel > div > div:first-child, #timer-inputs-panel span[style*="font-size: 0.85rem"] { text-transform: uppercase; letter-spacing: 1.2px; font-size: 0.64rem !important; font-weight: 800; color: var(--text-dim); }
   </style>
@@ -939,9 +960,9 @@
             <span class="icon-gear" onclick="event.stopPropagation(); promptSelectStep();" aria-label="Cambiar salto de peso" style="cursor:pointer; display:inline-flex; align-items:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5c6b89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
           </div>
           <div style="display: flex; align-items: center;">
-            <button class="num-btn" onclick="adjustVal('weight', -1)">-</button>
+            <button class="pm-btn num-btn" onclick="adjustVal('weight', -1)">−</button>
             <span class="num-val-text" id="val-weight" onclick="promptEditVal('weight')">97.5</span>
-            <button class="num-btn" onclick="adjustVal('weight', 1)">+</button>
+            <button class="pm-btn num-btn" onclick="adjustVal('weight', 1)">+</button>
           </div>
         </div>
 
@@ -950,9 +971,9 @@
             Reps
           </span>
           <div style="display: flex; align-items: center;">
-            <button class="num-btn" onclick="adjustVal('reps', -1)">-</button>
+            <button class="pm-btn num-btn" onclick="adjustVal('reps', -1)">−</button>
             <span class="num-val-text" id="val-reps" onclick="promptEditVal('reps')">10</span>
-            <button class="num-btn" onclick="adjustVal('reps', 1)">+</button>
+            <button class="pm-btn num-btn" onclick="adjustVal('reps', 1)">+</button>
           </div>
         </div>
 
@@ -961,9 +982,9 @@
             Barra (kg)
           </span>
           <div style="display: flex; align-items: center;">
-            <button class="num-btn" onclick="adjustVal('bar', -1)">-</button>
+            <button class="pm-btn num-btn" onclick="adjustVal('bar', -1)">−</button>
             <span class="num-val-text" id="val-bar" onclick="promptEditVal('bar')">0</span>
-            <button class="num-btn" onclick="adjustVal('bar', 1)">+</button>
+            <button class="pm-btn num-btn" onclick="adjustVal('bar', 1)">+</button>
           </div>
         </div>
 
@@ -980,9 +1001,9 @@
             Series
           </span>
           <div style="display: flex; align-items: center;">
-            <button class="num-btn" onclick="adjustIsoVal('sets', -1)">-</button>
+            <button class="pm-btn num-btn" onclick="adjustIsoVal('sets', -1)">−</button>
             <span class="num-val-text" id="val-iso-sets" onclick="promptEditIsoVal('sets')">3</span>
-            <button class="num-btn" onclick="adjustIsoVal('sets', 1)">+</button>
+            <button class="pm-btn num-btn" onclick="adjustIsoVal('sets', 1)">+</button>
           </div>
         </div>
 
@@ -991,9 +1012,9 @@
             Tiempo serie
           </span>
           <div style="display: flex; align-items: center;">
-            <button class="num-btn" onclick="adjustIsoVal('work', -5)">-</button>
+            <button class="pm-btn num-btn" onclick="adjustIsoVal('work', -5)">−</button>
             <span class="num-val-text" id="val-iso-work" onclick="promptEditIsoVal('work')">15s</span>
-            <button class="num-btn" onclick="adjustIsoVal('work', 5)">+</button>
+            <button class="pm-btn num-btn" onclick="adjustIsoVal('work', 5)">+</button>
           </div>
         </div>
 
@@ -1002,9 +1023,9 @@
             Descanso
           </span>
           <div style="display: flex; align-items: center;">
-            <button class="num-btn" onclick="adjustIsoVal('rest', -5)">-</button>
+            <button class="pm-btn num-btn" onclick="adjustIsoVal('rest', -5)">−</button>
             <span class="num-val-text" id="val-iso-rest" onclick="promptEditIsoVal('rest')">30s</span>
-            <button class="num-btn" onclick="adjustIsoVal('rest', 5)">+</button>
+            <button class="pm-btn num-btn" onclick="adjustIsoVal('rest', 5)">+</button>
           </div>
         </div>
 
@@ -1036,18 +1057,18 @@
         <div id="edit-set-weight-box" style="background:var(--surface-1); border:1px solid var(--card-border); padding:8px; border-radius:10px; text-align:center;">
           <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:6px; font-weight:bold;">Discos (kg)</div>
           <div style="display:flex; align-items:center; justify-content:center; gap:4px;">
-            <button class="num-btn" style="width:34px; height:34px; font-size:1.2rem;" onclick="adjustEditSetParam('weight', -2.5)">-</button>
+            <button class="pm-btn num-btn" style="width:34px; height:34px; font-size:1.2rem;" onclick="adjustEditSetParam('weight', -2.5)">−</button>
             <span class="num-val-text" style="font-size:1.2rem; width:50px;" id="edit-set-weight-val" onclick="promptEditSetParam('weight')">80</span>
-            <button class="num-btn" style="width:34px; height:34px; font-size:1.2rem;" onclick="adjustEditSetParam('weight', 2.5)">+</button>
+            <button class="pm-btn num-btn" style="width:34px; height:34px; font-size:1.2rem;" onclick="adjustEditSetParam('weight', 2.5)">+</button>
           </div>
         </div>
 
         <div id="edit-set-bar-box" style="background:var(--surface-1); border:1px solid var(--card-border); padding:8px; border-radius:10px; text-align:center;">
           <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:6px; font-weight:bold;">Barra (kg)</div>
           <div style="display:flex; align-items:center; justify-content:center; gap:4px;">
-            <button class="num-btn" style="width:34px; height:34px; font-size:1.2rem;" onclick="adjustEditSetParam('bar', -2.5)">-</button>
+            <button class="pm-btn num-btn" style="width:34px; height:34px; font-size:1.2rem;" onclick="adjustEditSetParam('bar', -2.5)">−</button>
             <span class="num-val-text" style="font-size:1.2rem; width:50px;" id="edit-set-bar-val" onclick="promptEditSetParam('bar')">0</span>
-            <button class="num-btn" style="width:34px; height:34px; font-size:1.2rem;" onclick="adjustEditSetParam('bar', 2.5)">+</button>
+            <button class="pm-btn num-btn" style="width:34px; height:34px; font-size:1.2rem;" onclick="adjustEditSetParam('bar', 2.5)">+</button>
           </div>
         </div>
       </div>
@@ -1056,27 +1077,27 @@
         <div style="background:var(--surface-1); border:1px solid var(--card-border); padding:8px 4px; border-radius:10px; text-align:center;">
           <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:6px; font-weight:bold;">Reps</div>
           <div style="display:flex; align-items:center; justify-content:center; gap:2px;">
-            <button class="num-btn" style="width:28px; height:28px; font-size:1rem; flex-shrink:0;" onclick="adjustEditSetParam('reps', -1)">-</button>
+            <button class="pm-btn num-btn" style="width:28px; height:28px; font-size:1rem; flex-shrink:0;" onclick="adjustEditSetParam('reps', -1)">−</button>
             <span class="num-val-text" style="font-size:1.1rem; width:28px; min-width:0;" id="edit-set-reps-val" onclick="promptEditSetParam('reps')">10</span>
-            <button class="num-btn" style="width:28px; height:28px; font-size:1rem; flex-shrink:0;" onclick="adjustEditSetParam('reps', 1)">+</button>
+            <button class="pm-btn num-btn" style="width:28px; height:28px; font-size:1rem; flex-shrink:0;" onclick="adjustEditSetParam('reps', 1)">+</button>
           </div>
         </div>
 
         <div style="background:var(--surface-1); border:1px solid var(--card-border); padding:8px 4px; border-radius:10px; text-align:center;">
           <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:6px; font-weight:bold;">RIR</div>
           <div style="display:flex; align-items:center; justify-content:center; gap:2px;">
-            <button class="num-btn" style="width:28px; height:28px; font-size:1rem; flex-shrink:0;" onclick="adjustEditSetParam('rir', -1)">-</button>
+            <button class="pm-btn num-btn" style="width:28px; height:28px; font-size:1rem; flex-shrink:0;" onclick="adjustEditSetParam('rir', -1)">−</button>
             <span class="num-val-text" style="font-size:1.1rem; width:28px; min-width:0;" id="edit-set-rir-val" onclick="promptEditSetParam('rir')">-</span>
-            <button class="num-btn" style="width:28px; height:28px; font-size:1rem; flex-shrink:0;" onclick="adjustEditSetParam('rir', 1)">+</button>
+            <button class="pm-btn num-btn" style="width:28px; height:28px; font-size:1rem; flex-shrink:0;" onclick="adjustEditSetParam('rir', 1)">+</button>
           </div>
         </div>
 
         <div style="background:var(--surface-1); border:1px solid var(--card-border); padding:8px 4px; border-radius:10px; text-align:center;">
           <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:6px; font-weight:bold;">RPE</div>
           <div style="display:flex; align-items:center; justify-content:center; gap:2px;">
-            <button class="num-btn" style="width:28px; height:28px; font-size:1rem; flex-shrink:0;" onclick="adjustEditSetParam('rpe', -1)">-</button>
+            <button class="pm-btn num-btn" style="width:28px; height:28px; font-size:1rem; flex-shrink:0;" onclick="adjustEditSetParam('rpe', -1)">−</button>
             <span class="num-val-text" style="font-size:1.1rem; width:28px; min-width:0;" id="edit-set-rpe-val" onclick="promptEditSetParam('rpe')">-</span>
-            <button class="num-btn" style="width:28px; height:28px; font-size:1rem; flex-shrink:0;" onclick="adjustEditSetParam('rpe', 1)">+</button>
+            <button class="pm-btn num-btn" style="width:28px; height:28px; font-size:1rem; flex-shrink:0;" onclick="adjustEditSetParam('rpe', 1)">+</button>
           </div>
         </div>
       </div>
@@ -1329,9 +1350,9 @@
       <h2>Ajustes de pasos</h2>
       <div style="font-size:0.8rem; color:var(--text-dim); text-align:center; margin-bottom:8px;">Objetivo diario</div>
       <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
-        <button class="btn btn-secondary btn-small" onclick="stepsGoalStep(-500)" style="margin:0; width:46px; height:46px; font-size:1.3rem;">−</button>
+        <button class="pm-btn btn btn-secondary btn-small" onclick="stepsGoalStep(-500)" style="margin:0; width:46px; height:46px; font-size:1.3rem;">−</button>
         <input type="number" id="steps-goal" inputmode="numeric" min="1000" max="100000" step="500" onchange="stepsSetGoal(this.value)" style="width:120px; margin:0; text-align:center; font-size:1.3rem; font-weight:bold;">
-        <button class="btn btn-secondary btn-small" onclick="stepsGoalStep(500)" style="margin:0; width:46px; height:46px; font-size:1.3rem;">+</button>
+        <button class="pm-btn btn btn-secondary btn-small" onclick="stepsGoalStep(500)" style="margin:0; width:46px; height:46px; font-size:1.3rem;">+</button>
       </div>
       <div id="steps-goal-chips" style="display:flex; gap:6px; margin-top:10px;"></div>
       <div style="font-size:0.78rem; color:var(--text-dim); margin-top:10px; text-align:center;">Verde: objetivo cumplido · naranja: llegas al 70 % · rojo: por debajo.</div>
@@ -1557,9 +1578,9 @@
       <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px;">
         <span style="font-size:0.9rem; color:var(--text-dim);">Salto de peso</span>
         <div style="display:flex; align-items:center; gap:8px;">
-          <button class="btn btn-secondary" style="width:38px; height:38px; padding:0; margin:0; font-size:1.2rem;" onclick="adjustProgressStep(-1)">−</button>
+          <button class="pm-btn btn btn-secondary" style="width:38px; height:38px; padding:0; margin:0; font-size:1.2rem;" onclick="adjustProgressStep(-1)">−</button>
           <span id="progress-step-val" style="min-width:56px; text-align:center; font-size:1.05rem; font-weight:bold;">2.5</span>
-          <button class="btn btn-secondary" style="width:38px; height:38px; padding:0; margin:0; font-size:1.2rem;" onclick="adjustProgressStep(1)">+</button>
+          <button class="pm-btn btn btn-secondary" style="width:38px; height:38px; padding:0; margin:0; font-size:1.2rem;" onclick="adjustProgressStep(1)">+</button>
         </div>
       </div>
       <div style="display:flex; gap:12px; margin-top:18px;">
@@ -1619,9 +1640,9 @@
         <div id="edit-ex-mod-bar-row" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface-1); border:1px solid var(--card-border); padding:8px 12px; border-radius:10px; margin:10px 0 15px;">
           <span style="font-size:0.8rem; color:var(--text-dim); font-weight:bold;">Peso de la barra (kg)</span>
           <div style="display:flex; align-items:center; gap:6px;">
-            <button class="num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('bar', -2.5, 'edit-ex-mod')">-</button>
+            <button class="pm-btn num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('bar', -2.5, 'edit-ex-mod')">−</button>
             <span class="num-val-text" style="font-size:1.1rem; width:50px;" id="edit-ex-mod-bar-val" onclick="promptEditGearParam('bar', 'edit-ex-mod')">0</span>
-            <button class="num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('bar', 2.5, 'edit-ex-mod')">+</button>
+            <button class="pm-btn num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('bar', 2.5, 'edit-ex-mod')">+</button>
           </div>
         </div>
       </div>
@@ -1632,18 +1653,18 @@
           <div style="background:var(--surface-1); border:1px solid var(--card-border); padding:8px; border-radius:10px; text-align:center;">
             <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:6px; font-weight:bold;">Series</div>
             <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
-              <button class="num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="adjustGearParam('sets', -1, 'edit-ex-mod')">-</button>
+              <button class="pm-btn num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="adjustGearParam('sets', -1, 'edit-ex-mod')">−</button>
               <span class="num-val-text" style="font-size:1.3rem; width:45px;" id="edit-ex-mod-iso-sets-val" onclick="promptEditGearParam('sets', 'edit-ex-mod')">3</span>
-              <button class="num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="adjustGearParam('sets', 1, 'edit-ex-mod')">+</button>
+              <button class="pm-btn num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="adjustGearParam('sets', 1, 'edit-ex-mod')">+</button>
             </div>
           </div>
 
           <div style="background:var(--surface-1); border:1px solid var(--card-border); padding:8px; border-radius:10px; text-align:center;">
             <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:6px; font-weight:bold;">Descanso (s)</div>
             <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
-              <button class="num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="adjustGearParam('rest', -15, 'edit-ex-mod')">-</button>
+              <button class="pm-btn num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="adjustGearParam('rest', -15, 'edit-ex-mod')">−</button>
               <span class="num-val-text" style="font-size:1.2rem; width:50px;" id="edit-ex-mod-iso-rest-val" onclick="promptEditGearParam('rest', 'edit-ex-mod')">30</span>
-              <button class="num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="adjustGearParam('rest', 15, 'edit-ex-mod')">+</button>
+              <button class="pm-btn num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="adjustGearParam('rest', 15, 'edit-ex-mod')">+</button>
             </div>
           </div>
         </div>
@@ -1651,9 +1672,9 @@
         <div style="background:var(--surface-1); border:1px solid var(--card-border); padding:8px; border-radius:10px; text-align:center; margin-bottom:15px;">
           <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:6px; font-weight:bold;">Tiempo serie (s)</div>
           <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
-            <button class="num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="adjustGearParam('workTime', -5, 'edit-ex-mod')">-</button>
+            <button class="pm-btn num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="adjustGearParam('workTime', -5, 'edit-ex-mod')">−</button>
             <span class="num-val-text" style="font-size:1.3rem; width:60px;" id="edit-ex-mod-iso-work-val" onclick="promptEditGearParam('workTime', 'edit-ex-mod')">15</span>
-            <button class="num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="adjustGearParam('workTime', 5, 'edit-ex-mod')">+</button>
+            <button class="pm-btn num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="adjustGearParam('workTime', 5, 'edit-ex-mod')">+</button>
           </div>
         </div>
       </div>
@@ -1700,9 +1721,9 @@
         <div style="display:flex; align-items:center; justify-content:space-between; background:var(--surface-1); border:1px solid var(--card-border); padding:8px 12px; border-radius:10px; margin:10px 0 15px;">
           <span style="font-size:0.8rem; color:var(--text-dim); font-weight:bold;">Peso de la barra (kg)</span>
           <div style="display:flex; align-items:center; gap:6px;">
-            <button class="num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('bar', -2.5, 'routine-mod')">-</button>
+            <button class="pm-btn num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('bar', -2.5, 'routine-mod')">−</button>
             <span class="num-val-text" style="font-size:1.1rem; width:50px;" id="routine-mod-bar-val" onclick="promptEditGearParam('bar', 'routine-mod')">0</span>
-            <button class="num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('bar', 2.5, 'routine-mod')">+</button>
+            <button class="pm-btn num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('bar', 2.5, 'routine-mod')">+</button>
           </div>
         </div>
       </div>
@@ -1713,18 +1734,18 @@
           <div style="background:var(--surface-1); border:1px solid var(--card-border); padding:6px; border-radius:10px; text-align:center;">
             <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:4px; font-weight:bold;">Series</div>
             <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
-              <button class="num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('sets', -1, 'routine-mod')">-</button>
+              <button class="pm-btn num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('sets', -1, 'routine-mod')">−</button>
               <span class="num-val-text" style="font-size:1.2rem; width:40px;" id="routine-mod-iso-sets-val" onclick="promptEditGearParam('sets', 'routine-mod')">3</span>
-              <button class="num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('sets', 1, 'routine-mod')">+</button>
+              <button class="pm-btn num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('sets', 1, 'routine-mod')">+</button>
             </div>
           </div>
 
           <div style="background:var(--surface-1); border:1px solid var(--card-border); padding:6px; border-radius:10px; text-align:center;">
             <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:4px; font-weight:bold;">Descanso (s)</div>
             <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
-              <button class="num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('rest', -15, 'routine-mod')">-</button>
+              <button class="pm-btn num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('rest', -15, 'routine-mod')">−</button>
               <span class="num-val-text" style="font-size:1.15rem; width:45px;" id="routine-mod-iso-rest-val" onclick="promptEditGearParam('rest', 'routine-mod')">30</span>
-              <button class="num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('rest', 15, 'routine-mod')">+</button>
+              <button class="pm-btn num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('rest', 15, 'routine-mod')">+</button>
             </div>
           </div>
         </div>
@@ -1732,9 +1753,9 @@
         <div style="background:var(--surface-1); border:1px solid var(--card-border); padding:6px; border-radius:10px; text-align:center; margin-bottom:10px;">
           <div style="font-size:0.75rem; color:var(--text-dim); margin-bottom:4px; font-weight:bold;">Tiempo serie (s)</div>
           <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
-            <button class="num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('workTime', -5, 'routine-mod')">-</button>
+            <button class="pm-btn num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('workTime', -5, 'routine-mod')">−</button>
             <span class="num-val-text" style="font-size:1.2rem; width:50px;" id="routine-mod-iso-work-val" onclick="promptEditGearParam('workTime', 'routine-mod')">15</span>
-            <button class="num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('workTime', 5, 'routine-mod')">+</button>
+            <button class="pm-btn num-btn" style="width:32px; height:32px; font-size:1.1rem;" onclick="adjustGearParam('workTime', 5, 'routine-mod')">+</button>
           </div>
         </div>
       </div>
@@ -1895,7 +1916,7 @@
 
     <!-- BOTÓN CIRCULAR RESET -->
     <div style="display:flex; justify-content:center; margin-top:-8px; margin-bottom:15px;">
-      <button class="btn-time-adj" onclick="promptResetRestTimer()" style="width:48px; height:48px; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; font-size:1.5rem; border-color:var(--yellow); color:var(--yellow); background:var(--surface-1);" aria-label="Resetear temporizador">↺</button>
+      <button class="btn-time-adj" onclick="promptResetRestTimer()" style="width:48px; height:48px; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; font-size:1.5rem; border-color:var(--yellow); color:var(--yellow); background:var(--surface-1);" aria-label="Resetear temporizador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
     </div>
 
     <div id="record-banner" class="hidden"></div>
@@ -1916,18 +1937,18 @@
         <div style="margin-top: 12px;">
           <span style="font-size: 0.85rem; color: var(--text-dim);">Esfuerzo (RPE)</span>
           <div class="clean-picker">
-            <button class="num-btn" onclick="adjustPicker('rpe', -1)">−</button>
+            <button class="pm-btn num-btn" onclick="adjustPicker('rpe', -1)">−</button>
             <span class="picker-val" id="picker-rpe-val">-</span>
-            <button class="num-btn" onclick="adjustPicker('rpe', 1)">+</button>
+            <button class="pm-btn num-btn" onclick="adjustPicker('rpe', 1)">+</button>
           </div>
         </div>
 
         <div style="margin-top: 8px;">
           <span style="font-size: 0.85rem; color: var(--text-dim);">RIR</span>
           <div class="clean-picker">
-            <button class="num-btn" onclick="adjustPicker('rir', -1)">−</button>
+            <button class="pm-btn num-btn" onclick="adjustPicker('rir', -1)">−</button>
             <span class="picker-val" id="picker-rir-val">-</span>
-            <button class="num-btn" onclick="adjustPicker('rir', 1)">+</button>
+            <button class="pm-btn num-btn" onclick="adjustPicker('rir', 1)">+</button>
           </div>
         </div>
 
@@ -2165,9 +2186,9 @@
       <div id="custom-prompt-pct" class="hidden" style="margin:-6px 0 18px;">
         <div style="font-size:0.8rem; color:var(--text-dim); margin-bottom:6px;">Porcentaje</div>
         <div style="display:flex; align-items:center; justify-content:center; gap:10px;">
-          <button class="btn btn-secondary" style="width:48px; height:44px; padding:0; margin:0; font-size:1.4rem;" onclick="adjustPromptPct(-5)">−</button>
+          <button class="pm-btn btn btn-secondary" style="width:48px; height:44px; padding:0; margin:0; font-size:1.4rem;" onclick="adjustPromptPct(-5)">−</button>
           <span id="custom-prompt-pct-val" style="min-width:76px; font-size:1.2rem; font-weight:bold;">0%</span>
-          <button class="btn btn-secondary" style="width:48px; height:44px; padding:0; margin:0; font-size:1.4rem;" onclick="adjustPromptPct(5)">+</button>
+          <button class="pm-btn btn btn-secondary" style="width:48px; height:44px; padding:0; margin:0; font-size:1.4rem;" onclick="adjustPromptPct(5)">+</button>
         </div>
       </div>
       <div style="display:flex; gap:12px; justify-content:center;">
@@ -3938,7 +3959,7 @@
     // ===== V4.60: FASE (volumen / déficit) =====
     const PHASE_INFO = {
       volumen: { label: 'Volumen', color: 'var(--accent)', textColor: '#1a0d06' },
-      deficit: { label: 'Déficit', color: 'var(--cold)', textColor: '#0a1020' }
+      deficit: { label: 'Déficit', color: 'var(--red)', textColor: '#1a0710' }
     };
     let phaseModalType = 'deficit';
     let phaseEditIdx = -1;
@@ -4418,9 +4439,9 @@
       return `<div class="reg-cell" id="rc-${f.key}"${big ? ' style="margin-bottom:10px; padding:12px 14px;"' : ''}>
         <div style="font-size:0.8rem; color:var(--text-dim); display:flex; justify-content:space-between; align-items:center; min-height:20px;"><span>${f.label}</span><span style="display:flex; align-items:center; gap:6px;"><span class="rc-dlt" style="color:var(--accent);"></span><span class="rc-note" data-k="${f.key}" role="button" aria-label="Nota de ${f.label}" style="cursor:pointer; display:inline-flex; padding:2px 4px;"></span></span></div>
         <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
-          <button class="rb-btn" data-k="${f.key}" data-d="-1" aria-label="Bajar ${f.label}">−</button>
+          <button class="pm-btn rb-btn" data-k="${f.key}" data-d="-1" aria-label="Bajar ${f.label}">−</button>
           <div class="rc-val" data-k="${f.key}" style="flex:1; text-align:center; cursor:pointer; font-weight:bold; font-size:${big ? '1.7rem' : '1.05rem'};"><span class="rc-n"></span><span style="font-size:0.7rem; color:var(--text-dim); font-weight:normal; margin-left:2px;">${unit}</span></div>
-          <button class="rb-btn" data-k="${f.key}" data-d="1" aria-label="Subir ${f.label}">+</button>
+          <button class="pm-btn rb-btn" data-k="${f.key}" data-d="1" aria-label="Subir ${f.label}">+</button>
         </div></div>`;
     }
     function regMeasTouched() { return Object.keys(regVals).some(k => k !== 'w' && regVals[k].touched && regVals[k].cur != null); }
@@ -7850,9 +7871,9 @@
       const inp = 'flex:1; min-width:0; padding:6px 2px; text-align:center; font-size:0.95rem; margin-top:0;';
       const stepper = (i, field, step, val) => `
           <div style="display:flex; align-items:center; gap:4px; flex:1; min-width:0;">
-            <button type="button" class="num-btn" style="${btn}" onclick="setEditorStep('${prefix}', ${i}, '${field}', -${step})">-</button>
+            <button type="button" class="pm-btn num-btn" style="${btn}" onclick="setEditorStep('${prefix}', ${i}, '${field}', -${step})">−</button>
             <input type="${(field !== 'rest' && parseInt(val) === 0) ? 'text' : 'number'}" inputmode="numeric" value="${(field !== 'rest' && parseInt(val) === 0) ? 'Fallo' : val}" style="${inp}" onchange="setEditorChange(${i}, '${field}', this.value); renderSetEditor('${prefix}')">
-            <button type="button" class="num-btn" style="${btn}" onclick="setEditorStep('${prefix}', ${i}, '${field}', ${step})">+</button>
+            <button type="button" class="pm-btn num-btn" style="${btn}" onclick="setEditorStep('${prefix}', ${i}, '${field}', ${step})">+</button>
           </div>`;
       let rows = setEditor.sets.map((s, i) => {
         let field = '';
@@ -7876,9 +7897,9 @@
         <div style="display:flex; align-items:center; justify-content:space-between; background:var(--surface-1); border:1px solid var(--card-border); padding:8px 12px; border-radius:10px; margin-bottom:10px;">
           <span style="font-size:0.9rem; font-weight:bold; color:var(--text);">Series</span>
           <div style="display:flex; align-items:center; gap:8px;">
-            <button type="button" class="num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="setEditorAdjustSets('${prefix}', -1)">-</button>
+            <button type="button" class="pm-btn num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="setEditorAdjustSets('${prefix}', -1)">−</button>
             <input type="number" inputmode="numeric" value="${setEditor.sets.length}" style="width:52px; padding:6px 2px; text-align:center; font-size:1.2rem; font-weight:bold; margin-top:0;" onchange="setEditorSetCount('${prefix}', this.value)">
-            <button type="button" class="num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="setEditorAdjustSets('${prefix}', 1)">+</button>
+            <button type="button" class="pm-btn num-btn" style="width:36px; height:36px; font-size:1.2rem;" onclick="setEditorAdjustSets('${prefix}', 1)">+</button>
           </div>
         </div>
         <div style="max-height:32vh; overflow-y:auto; padding-right:2px;">${rows}</div>`;
@@ -11239,9 +11260,9 @@ function openEditHistorySetModal(type, idx) {
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:10px 12px;">
           <div><div style="font-weight:bold;">${labelSets(g.sets)}</div><div style="font-size:0.8rem; color:var(--text-dim);">Antes: ${g.base} kg</div></div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <button class="btn btn-secondary" style="width:38px; height:38px; padding:0; margin:0; font-size:1.2rem;" onclick="adjustProgress(${i}, -1)">−</button>
+            <button class="pm-btn btn btn-secondary" style="width:38px; height:38px; padding:0; margin:0; font-size:1.2rem;" onclick="adjustProgress(${i}, -1)">−</button>
             <span style="min-width:56px; text-align:center; font-size:1.2rem; font-weight:bold;">${g.weight}</span>
-            <button class="btn btn-secondary" style="width:38px; height:38px; padding:0; margin:0; font-size:1.2rem;" onclick="adjustProgress(${i}, 1)">+</button>
+            <button class="pm-btn btn btn-secondary" style="width:38px; height:38px; padding:0; margin:0; font-size:1.2rem;" onclick="adjustProgress(${i}, 1)">+</button>
           </div>
         </div>`).join('');
       document.getElementById('progress-step-val').textContent = c.step;
@@ -11997,7 +12018,7 @@ function openEditHistorySetModal(type, idx) {
       if (cv.width !== Math.round(W0 * dpr) || cv.height !== Math.round(H0 * dpr)) { cv.width = Math.round(W0 * dpr); cv.height = Math.round(H0 * dpr); }
       const g = cv.getContext('2d'), sc = W0 / 393;
       g.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0); g.clearRect(0, 0, 393, H0 / sc);
-      const w = 2 * Math.PI * t / 60, cx = 410, cy = -30;
+      const w = 2 * Math.PI * t / 30, cx = 410, cy = -30;
       const F = (x, y) => 34 * Math.sin(0.0095 * x + 1.3 * Math.sin(w) + 0.6) * Math.cos(0.0075 * y - w) + 22 * Math.sin(0.006 * (x + y) + 2 * w + 1.1) + 14 * Math.cos(0.013 * y - 0.004 * x + Math.cos(w) * 2.2) + 16 * Math.sin(0.009 * Math.hypot(x - 120, y - 500) - w);
       g.lineWidth = 1.2;
       for (let k = 0; k < 34; k++) {
@@ -12240,6 +12261,10 @@ function openEditHistorySetModal(type, idx) {
       const R = 115, C = 2 * Math.PI * R;
       wrap.innerHTML = '<svg width="250" height="250" viewBox="0 0 250 250"><defs><linearGradient id="trg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient></defs><circle cx="125" cy="125" r="' + R + '" fill="none" stroke="#ffffff12" stroke-width="10"/><circle id="tr-arc" cx="125" cy="125" r="' + R + '" fill="none" stroke="url(#trg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 ' + C + '" style="filter:drop-shadow(0 0 8px #ff7a4566)"/></svg><div id="tr-sub"></div>';
       disp.parentNode.insertBefore(wrap, disp); wrap.appendChild(disp);
+      try {
+        const rb = document.querySelector('#timer-screen [onclick="promptResetRestTimer()"]'), bar = document.querySelector('#timer-screen .time-adjust-bar');
+        if (rb && bar) { const holder = rb.parentNode; rb.removeAttribute('style'); rb.classList.add('tr-reset'); rb.style.color = 'var(--yellow)'; bar.appendChild(rb); if (holder && !holder.children.length) holder.remove(); }
+      } catch (e) {}
       const _ut = updateTimerDisplay;
       updateTimerDisplay = function () {
         _ut();
