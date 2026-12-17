@@ -1968,7 +1968,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 20</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 21</p>
     </div>
   </div>
 
@@ -12808,12 +12808,9 @@ function openEditHistorySetModal(type, idx) {
       } else if (routine) {
         const day = homeNextDay(routine);
         if (day) {
-          const nEx = (day.exercises || []).length;
-          const nSets = (day.exercises || []).reduce((a, e) => a + (parseInt(e.sets) || 0), 0);
           hoy = '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px;"><div class="lbl">Hoy toca</div><span style="font-size:0.68rem; color:var(--text-dim); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (routine.name || '') + '</span></div>'
-            + '<div class="it" style="font-size:1.9rem; margin:6px 0 4px; display:flex; align-items:center; gap:10px;"><span style="width:10px; height:10px; border-radius:50%; background:' + (day.color || 'var(--accent)') + '; flex:none;"></span>' + day.name + '</div>'
-            + '<div style="font-size:0.8rem; color:var(--text-dim);">' + nEx + ' ejercicios · ' + nSets + ' series</div>'
-            + weekHtml() + '<button class="btn" style="margin-top:14px; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="homeStart(' + routine.id + ',' + day.id + ')">' + bIcon('play', 16) + ' Empezar entreno</button>';
+            + '<div class="it" style="font-size:1.9rem; margin:8px 0 0; display:flex; align-items:center; gap:10px;"><span style="width:10px; height:10px; border-radius:50%; background:' + (day.color || 'var(--accent)') + '; flex:none;"></span>' + day.name + '</div>'
+                        + weekHtml() + '<button class="btn" style="margin-top:14px; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="homeStart(' + routine.id + ',' + day.id + ')">' + bIcon('play', 16) + ' Empezar entreno</button>';
         }
       }
       if (!hoy) hoy = '<div class="lbl">Hoy toca</div><div style="color:var(--text-dim); margin:10px 0;">Aún no tienes rutina activa.</div><button class="btn btn-secondary" onclick="navGo(\'gym\')">Ir a Gimnasio</button>';
