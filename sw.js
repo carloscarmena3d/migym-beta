@@ -1,6 +1,6 @@
 // MiGymApp BETA - Service Worker (versión de prueba del nuevo diseño)
 // Solo controla la carpeta /beta/. Nunca borra las cachés de la app real.
-const CACHE = 'migymapp-beta-28';
+const CACHE = 'migymapp-beta-29';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -33,4 +33,22 @@ self.addEventListener('fetch', event => {
       })
       .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
   );
+});
+
+// Avisos push (recordatorio para beber agua). Los manda la función "waterpush" de Supabase.
+self.addEventListener('push', event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(d.title || 'Hora de beber agua', {
+    body: d.body || '', tag: d.tag || 'agua', renotify: true,
+    icon: './icon-192.png', badge: './icon-192.png', data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if (c.url.indexOf(self.registration.scope) === 0 && 'focus' in c) { c.postMessage({ type: 'open-agua' }); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

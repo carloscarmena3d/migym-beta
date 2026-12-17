@@ -1983,7 +1983,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 28</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 29</p>
     </div>
   </div>
 
@@ -5940,6 +5940,7 @@
             <div style="display:flex; justify-content:space-between; align-items:baseline;"><span style="font-weight:800; font-style:italic; text-transform:uppercase; font-size:0.85rem;">Agua</span><span onclick="nuWaterSettings()" style="font-size:0.72rem; color:var(--text-dim); cursor:pointer; display:inline-flex; align-items:center; gap:4px;">Meta ${nuL(w.goal)} L <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></span></div>
             <div style="margin-top:4px;"><span class="it" style="font-size:1.35rem;">${nuL(ml)}</span><span style="font-size:0.75rem; color:var(--text-dim); font-weight:800;"> / ${nuL(w.goal)} L</span></div>
             <div style="font-size:0.72rem; color:${ml >= w.goal ? 'var(--accent)' : 'var(--text-dim)'}; font-weight:${ml >= w.goal ? 800 : 400}; margin-top:2px;">${ml >= w.goal ? '¡Meta cumplida!' : 'Te faltan ' + nuL((w.goal - ml)) + ' L'}</div>
+            ${w.remind ? `<div style="font-size:0.66rem; color:var(--text-dim); margin-top:3px; display:flex; align-items:center; gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>Aviso cada ${nuEveryTxt(w.remind.every)} · ${w.remind.from}-${w.remind.to} h</div>` : ''}
           </div>
         </div>
         <div style="display:flex; gap:8px; margin-top:10px;">${w.sizes.map(z => btn('+ ' + z + ' ml', "nuWaterAdd('" + iso + "'," + z + ")")).join('')}<button class="pm-btn" onclick="nuWaterAdd('${iso}',-${Math.min.apply(null, w.sizes)})" aria-label="Quitar" style="flex:none; width:38px; height:38px; min-width:38px; padding:0; margin:0; border-radius:50%; align-self:center; font-size:1.2rem; line-height:1;">−</button></div>
@@ -5949,12 +5950,69 @@
       const w = nuWater(); w.log[iso] = Math.max(0, (w.log[iso] || 0) + d);
       if (!w.log[iso]) delete w.log[iso];
       saveDB(); nuRenderDay();
+      if (w.remind && iso === todayISO()) nuPush('drink', { ml: w.log[iso] || 0, goal: w.goal, day: iso }).catch(() => {});
+    }
+    // ----- Recordatorios de agua (avisos push desde la función waterpush de Supabase) -----
+    const nuEveryTxt = m => m < 60 ? m + ' min' : (m % 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : (m / 60) + ' h');
+    async function nuPush(op, body) {
+      const key = typeof cloudGetKey === 'function' ? cloudGetKey() : '';
+      if (!key) throw new Error('sin_clave');
+      const r = await fetch(CLOUD_URL + '/functions/v1/waterpush?op=' + op, { method: body === undefined ? 'GET' : 'POST', headers: { 'apikey': CLOUD_ANON, 'x-sync-key': key, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+      let j = null; try { j = await r.json(); } catch (e) {}
+      if (!r.ok) throw new Error((j && j.error) || ('http ' + r.status));
+      return j;
+    }
+    function nuB64(s) { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+    function nuRemindSetup() {
+      const w = nuWater(), cur = w.remind;
+      const pick = m => () => customPrompt('Horario de avisos (hora de inicio - hora de fin). Ej.: 9-22', cur ? cur.from + '-' + cur.to : '9-22', v => {
+        const mm = String(v).match(/(\d{1,2})\D+(\d{1,2})/);
+        const from = mm ? +mm[1] : NaN, to = mm ? +mm[2] : NaN;
+        if (!(from >= 0 && from <= 23 && to > from && to <= 24)) { if (typeof showToast === 'function') showToast('Pon dos horas, por ejemplo 9-22'); return; }
+        nuRemindOn({ every: m, from, to });
+      }, 'text');
+      const opts = [30, 45, 60, 90, 120, 180].map(m => ({ label: 'Cada ' + nuEveryTxt(m), action: pick(m) }));
+      if (cur) opts.unshift({ label: 'Desactivar recordatorios', action: () => nuRemindOff() });
+      customActionSheet('¿Cada cuánto te aviso?', opts);
+    }
+    async function nuRemindOn(cfg) {
+      const toast = t => { if (typeof showToast === 'function') showToast(t); else customAlert(t); };
+      try {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { customAlert('Este navegador no admite avisos. Abre la app instalada en el móvil.'); return; }
+        if (!(typeof cloudGetKey === 'function' && cloudGetKey())) { customAlert('Para los avisos hace falta tener activada la copia en la nube (Ajustes).'); return; }
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { customAlert('No has dado permiso para las notificaciones. Actívalo en los ajustes del móvil para esta app y vuelve a probar.'); return; }
+        const reg = await navigator.serviceWorker.ready;
+        const { key } = await nuPush('key');
+        let sub = await reg.pushManager.getSubscription();
+        if (sub) { const k = sub.options && sub.options.applicationServerKey; if (k && btoa(String.fromCharCode.apply(null, new Uint8Array(k))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') !== key) { await sub.unsubscribe(); sub = null; } }
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: nuB64(key) });
+        const w = nuWater(), today = todayISO();
+        await nuPush('sub', Object.assign({ sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid', ml: w.log[today] || 0, goal: w.goal, day: today }, cfg));
+        w.remind = cfg; saveDB(); nuRenderDay();
+        toast('Avisos activados: cada ' + nuEveryTxt(cfg.every) + ' de ' + cfg.from + ' a ' + cfg.to + ' h');
+      } catch (e) {
+        customAlert('No se han podido activar los avisos (' + (e && e.message || e) + '). Comprueba que tienes internet y vuelve a probar.');
+      }
+    }
+    async function nuRemindOff() {
+      const w = nuWater();
+      try { await nuPush('off', {}); } catch (e) {}
+      delete w.remind; saveDB(); nuRenderDay();
+      if (typeof showToast === 'function') showToast('Recordatorios desactivados');
+    }
+    async function nuRemindTest() {
+      try { const j = await nuPush('test', {}); if (j && j.result === 'ok') { if (typeof showToast === 'function') showToast('Aviso enviado: te llegará en unos segundos'); } else customAlert('El aviso no ha salido (' + (j && j.result) + ').'); }
+      catch (e) { customAlert('No se ha podido mandar el aviso (' + (e && e.message || e) + ').'); }
     }
     function nuWaterSettings() {
-      customActionSheet('Agua', [
+      const r = nuWater().remind, opts = [
         { label: 'Cambiar meta diaria', action: () => nuWaterGoal() },
-        { label: 'Tamaños de mis vasos', action: () => nuWaterSizes() }
-      ]);
+        { label: 'Tamaños de mis vasos', action: () => nuWaterSizes() },
+        { label: r ? 'Cambiar avisos (cada ' + nuEveryTxt(r.every) + ')' : 'Avisos para beber agua', action: () => nuRemindSetup() }
+      ];
+      if (r) opts.push({ label: 'Mandar un aviso de prueba', action: () => nuRemindTest() });
+      customActionSheet('Agua', opts);
     }
     function nuWaterSizes() {
       const w = nuWater();
@@ -12589,6 +12647,8 @@ function openEditHistorySetModal(type, idx) {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW reg error:', err));
+        // Al tocar un aviso de agua se abre Nutrición › Día
+        navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.type === 'open-agua') { try { nuOpenDate(todayISO()); } catch (e) {} } });
       });
     }
   </script>
@@ -13122,6 +13182,7 @@ function openEditHistorySetModal(type, idx) {
     try { initApp(); } catch (e) { console.log('initApp', e); }
     try { restoreRestTimer(); } catch (e) { console.log('restoreRestTimer', e); }
     try { fxApply(); renderHome(); updateNav(); } catch (e) { console.log('beta', e); }
+    try { if (/[?&]agua=1/.test(location.search)) { history.replaceState(history.state, '', location.pathname); setTimeout(() => nuOpenDate(todayISO()), 300); } } catch (e) {}
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     // BETA: la copia en la nube no se arranca en la versión de prueba
     // try { cloudInit(); } catch (e) { console.log('cloudInit', e); }
