@@ -1983,7 +1983,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 31</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 32</p>
     </div>
   </div>
 
@@ -6061,7 +6061,8 @@
           let x = a.x, y = a.y;
           if (ang === 90) { const t = x; x = -y; y = t; } else if (ang === 270) { const t = x; x = y; y = -t; }
           const m = Math.hypot(x, y);
-          lqTiltTarget = m < 3 ? lqTiltTarget * 0.9 : Math.max(-60, Math.min(60, Math.atan2(-x, y) * 180 / Math.PI * (m < 5 ? (m - 3) / 2 : 1)));
+          const sg = y < 0 ? -1 : 1; // algunos móviles dan los ejes al revés
+          lqTiltTarget = m < 3 ? lqTiltTarget * 0.9 : Math.max(-60, Math.min(60, Math.atan2(-x * sg, Math.abs(y)) * 180 / Math.PI * (m < 5 ? (m - 3) / 2 : 1)));
         });
         // Respaldo si el móvil no da la gravedad
         window.addEventListener('deviceorientation', e => {
