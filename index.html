@@ -1970,7 +1970,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 22</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 23</p>
     </div>
   </div>
 
@@ -12761,15 +12761,10 @@ function openEditHistorySetModal(type, idx) {
     }
     function bSpark(d, w, h) {
       if (d.length < 2) return '';
-      // Línea suave del peso que termina en punta de flecha (como el icono de Progreso)
+      // Línea del peso con picos que termina en punta de flecha (como el icono de Progreso)
       const mx = Math.max.apply(null, d), mn = Math.min.apply(null, d), padR = 10, padT = 9, padB = 6;
       const pts = d.map((v, i) => [2 + i * (w - padR - 2) / (d.length - 1), padT + (1 - (v - mn) / ((mx - mn) || 1)) * (h - padT - padB)]);
-      let l = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-        const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-        l += ' C' + c1[0].toFixed(1) + ' ' + c1[1].toFixed(1) + ' ' + c2[0].toFixed(1) + ' ' + c2[1].toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
-      }
+      const l = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
       const e = pts[pts.length - 1], q = pts[pts.length - 2];
       const ang = Math.atan2(e[1] - q[1], e[0] - q[0]), L = 8, sp = 0.62;
       const a1 = [e[0] - L * Math.cos(ang - sp), e[1] - L * Math.sin(ang - sp)], a2 = [e[0] - L * Math.cos(ang + sp), e[1] - L * Math.sin(ang + sp)];
@@ -12778,7 +12773,7 @@ function openEditHistorySetModal(type, idx) {
         + '<linearGradient id="hms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5b" stop-opacity=".28"/><stop offset="1" stop-color="#ff8a5b" stop-opacity="0"/></linearGradient>'
         + '<linearGradient id="hml" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8a5b" stop-opacity=".25"/><stop offset=".55" stop-color="#ff8a5b" stop-opacity=".8"/><stop offset="1" stop-color="#ffb07a"/></linearGradient></defs>'
         + '<path class="hm-fade" d="' + l + ' L' + e[0].toFixed(1) + ' ' + h + ' L' + pts[0][0].toFixed(1) + ' ' + h + 'Z" fill="url(#hms)"/>'
-        + '<path class="hm-draw" pathLength="1" d="' + l + '" fill="none" stroke="url(#hml)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+        + '<path class="hm-draw" pathLength="1" d="' + l + '" fill="none" stroke="url(#hml)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="miter"/>'
         + '<path class="hm-tip" d="' + head + '" fill="none" stroke="#ffb07a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px #ff7a45aa); transform-origin:' + e[0].toFixed(1) + 'px ' + e[1].toFixed(1) + 'px;"/></svg>';
     }
     function homeNextDay(routine) {
@@ -12842,8 +12837,12 @@ function openEditHistorySetModal(type, idx) {
       try {
         const n = nuEnsure(), v = nuDayView(todayISO()), t = v.t, g = n.goals[t] || {}, tot = v.any ? v.eaten : nuDayTotals(t);
         const p = g.kcal > 0 ? tot.kcal / g.kcal : 0;
-        nuHtml += '<div style="margin:10px 0 6px;">' + bRing(p, 76, 8, '<div class="it" data-cnt="' + Math.round(tot.kcal) + '" style="font-size:1.05rem;">' + bNum(tot.kcal) + '</div><div style="font-size:0.55rem; color:var(--text-dim); font-weight:800;">KCAL</div>') + '</div>'
-          + '<div style="font-size:0.72rem; color:var(--text-dim); text-align:center;">' + (g.kcal > 0 ? 'de ' + bNum(g.kcal) + ' · ' : '') + (v.any ? 'comido' : 'plan') + '</div>';
+        const left = g.kcal > 0 ? g.kcal - tot.kcal : 0;
+        nuHtml += '<div style="display:flex; align-items:center; gap:10px; margin-top:8px;">' + shakerSVG(p)
+          + '<div style="min-width:0;"><div class="it" data-cnt="' + Math.round(tot.kcal) + '" style="font-size:1.35rem; line-height:1;">' + bNum(tot.kcal) + '</div>'
+          + '<div style="font-size:0.58rem; color:var(--text-dim); font-weight:800; margin-top:3px;">' + (g.kcal > 0 ? 'DE ' + bNum(g.kcal) + ' ' : '') + 'KCAL</div>'
+          + '<div style="font-size:0.62rem; color:var(--accent); font-weight:800; margin-top:8px;">' + (g.kcal > 0 ? (left > 50 ? 'QUEDAN ' + bNum(left) : '¡COMPLETO!') : '') + '</div>'
+          + '<div style="font-size:0.62rem; color:var(--text-dim); margin-top:2px;">' + (v.any ? 'comido' : 'plan') + '</div></div></div>';
       } catch (e) { nuHtml += '<div style="color:var(--text-dim); font-size:0.8rem; margin-top:10px;">Sin plan todavía</div>'; }
       // Pasos (hoy)
       let stHtml = '<div class="lbl">Pasos</div>';
@@ -12887,7 +12886,67 @@ function openEditHistorySetModal(type, idx) {
       homeAnimate(el);
     }
     // Animaciones al mostrar Inicio: pasos (luces + número), kcal (aro + número); el peso se dibuja con CSS.
+    // ---------- Shaker de kcal (Inicio): se llena y el líquido queda a nivel al inclinar el móvil ----------
+    function shakerSVG(p) {
+      const f = Math.max(0, Math.min(1, p || 0));
+      const body = 'M14 30 L56 30 L53 101 Q52.6 106 47.5 106 L22.5 106 Q17.4 106 17 101 Z';
+      let ticks = '';
+      for (let i = 1; i <= 7; i++) { const y = 98 - i * 9.5; ticks += '<line x1="' + (i % 2 ? 46 : 48.5) + '" y1="' + y + '" x2="51.5" y2="' + y + '" stroke="#ffffff30" stroke-width="1" stroke-linecap="round"/>'; }
+      return '<svg class="hm-shaker" data-f="' + f.toFixed(3) + '" width="64" height="100" viewBox="0 0 70 110" style="flex:none; overflow:visible;"><defs>'
+        + '<clipPath id="shk-clip"><path d="' + body + '"/></clipPath>'
+        + '<linearGradient id="shk-liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient>'
+        + '<linearGradient id="shk-cap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a4258"/><stop offset=".45" stop-color="#232a3c"/><stop offset="1" stop-color="#161b28"/></linearGradient>'
+        + '<linearGradient id="shk-gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset=".3" stop-color="#ffffff" stop-opacity=".04"/><stop offset=".8" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity=".1"/></linearGradient></defs>'
+        + '<path d="' + body + '" fill="#ffffff08"/>'
+        + '<g clip-path="url(#shk-clip)"><g class="shk-liq"></g></g>'
+        + '<path d="' + body + '" fill="url(#shk-gl)" stroke="#ffffff38" stroke-width="1.2" stroke-linejoin="round"/>'
+        + ticks
+        + '<rect x="21" y="36" width="3" height="56" rx="1.5" fill="#ffffff26"/>'
+        + '<path d="M17.6 94 L52.4 94 M17.3 99 L52.7 99" stroke="#ffffff1c" stroke-width="1"/>'
+        // tapa con boquilla
+        + '<path d="M22 11 Q22 7 26 7 L33 7 L33 3.5 Q33 1.5 35 1.5 L41 1.5 Q43 1.5 43 3.5 L43 7 L44 7 Q48 7 48 11 Z" fill="url(#shk-cap)" stroke="#ffffff30" stroke-width="1"/>'
+        + '<rect x="11" y="11" width="48" height="19" rx="5" fill="url(#shk-cap)" stroke="#ffffff30" stroke-width="1"/>'
+        + '<path d="M17 15 L17 26 M22 15 L22 26 M27 15 L27 26 M32 15 L32 26 M37 15 L37 26 M42 15 L42 26 M47 15 L47 26 M52 15 L52 26" stroke="#ffffff14" stroke-width="1.4" stroke-linecap="round"/>'
+        + '<rect x="11" y="27" width="48" height="3" rx="1.5" fill="#ff8a5b" opacity=".85"/>'
+        + '</svg>';
+    }
+    let shkTilt = 0, shkTiltV = 0, shkTiltTarget = 0, shkLoop = 0, shkOriBound = false;
+    function shakerStart(svg) {
+      if (!svg) return;
+      const target = +svg.dataset.f || 0, t0 = performance.now(), liq = svg.querySelector('.shk-liq');
+      const bubbles = Array.from({ length: 7 }, (_, i) => ({ x: 20 + ((i * 37) % 30), s: 6 + (i * 7 % 9), r: 0.9 + (i % 3) * 0.5, o: i * 13 }));
+      if (!shkOriBound && 'DeviceOrientationEvent' in window) {
+        shkOriBound = true;
+        window.addEventListener('deviceorientation', e => {
+          if (e.gamma == null) return;
+          const ang = (screen.orientation && screen.orientation.angle) || 0;
+          let g = ang === 90 ? -e.beta : ang === 270 ? e.beta : e.gamma;
+          shkTiltTarget = Math.max(-50, Math.min(50, g || 0));
+        });
+      }
+      const my = ++shkLoop;
+      let last = t0;
+      const frame = now => {
+        if (my !== shkLoop || !svg.isConnected) return;
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        // muelle con algo de vaivén para que el líquido "chapotee"
+        shkTiltV += ((shkTiltTarget - shkTilt) * 60 - shkTiltV * 7) * dt; shkTilt += shkTiltV * dt;
+        const T = (now - t0) / 1000, k = Math.min(1, T / 1.6), e = 1 - Math.pow(1 - k, 3);
+        const f = target * e, top = 31, bot = 106, y = bot - f * (bot - top - 3);
+        if (f > 0.003) {
+          const amp = 1.3 + Math.min(2.5, Math.abs(shkTiltV) * 0.04) + (1 - k) * 1.5;
+          const wv = (ph, a) => { let d = 'M-40 ' + y.toFixed(1); for (let i = 0; i <= 30; i++) { const x = -40 + i * 5; d += ' L' + x + ' ' + (y + a * Math.sin(x / 9 + ph)).toFixed(2); } return d + ' L110 150 L-40 150 Z'; };
+          let b = '';
+          bubbles.forEach(q => { const cy = bot - ((T * q.s + q.o) % (bot - y + 4)); if (cy > y + 2) b += '<circle cx="' + q.x + '" cy="' + cy.toFixed(1) + '" r="' + q.r + '" fill="#fff" opacity=".45"/>'; });
+          liq.setAttribute('transform', 'rotate(' + (-shkTilt).toFixed(2) + ' 35 ' + y.toFixed(1) + ')');
+          liq.innerHTML = '<path d="' + wv(-T * 2.2 + 1.3, amp * 0.8) + '" fill="#ff8a5b55"/><path d="' + wv(T * 2.8, amp) + '" fill="url(#shk-liq)"/>' + b;
+        } else liq.innerHTML = '';
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
     function homeAnimate(el) {
+      shakerStart(el.querySelector('.hm-shaker'));
       const sg = document.getElementById('hm-steps-g');
       if (sg) { const v = +sg.dataset.v, g = +sg.dataset.g; animRun(1600, e => { if (!sg.isConnected) throw 0; sg.innerHTML = gaugeBlock(Math.round(v * e), g, 1); }); }
       el.querySelectorAll('[data-cnt]').forEach(n => { const to = +n.dataset.cnt; animRun(1400, e => { if (!n.isConnected) throw 0; n.textContent = bNum(to * e); }); });
