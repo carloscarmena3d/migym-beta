@@ -1983,7 +1983,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 32</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 33</p>
     </div>
   </div>
 
@@ -5287,27 +5287,31 @@
           vals.push({ d: ym + '-01', s: arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : undefined, lbl: m0.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) });
         }
       }
-      const CW = 320, CH = 130, pl = 4, cpb = 18, n = vals.length;
-      const mx = Math.max(1000, goal * 1.05, ...vals.map(v => v.s || 0));
-      const bw2 = (CW - pl * 2) / n, ch2 = CH - cpb - 14;
-      let svg = `<svg viewBox="0 0 ${CW} ${CH}" width="100%" style="display:block;">`;
+      // Mismo estilo que las barras de 7 días: pastillas sobre carril, cumplidos en coral suave, resto gris,
+      // el último periodo en degradado con brillo y la línea de objetivo blanca discontinua.
+      const CW = 320, CH = 150, pl = 2, cpb = 18, ctop = 12, n = vals.length;
+      const mx = Math.max(1000, goal * 1.2, ...vals.map(v => v.s || 0));
+      const bw2 = (CW - pl * 2) / n, ch2 = CH - cpb - ctop, bwid = Math.max(2.5, Math.min(22, bw2 * 0.62)), rr = bwid / 2;
+      let svg = `<svg viewBox="0 0 ${CW} ${CH}" width="100%" style="display:block; overflow:visible;"><defs><linearGradient id="ssg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ffb07a"/></linearGradient></defs>`;
       const gy2 = CH - cpb - ch2 * goal / mx;
-      svg += `<line x1="${pl}" x2="${CW - pl}" y1="${gy2.toFixed(1)}" y2="${gy2.toFixed(1)}" stroke="var(--green)" stroke-width="1" stroke-dasharray="4 3" opacity="0.8"></line><text x="${CW - pl}" y="${(gy2 - 3).toFixed(1)}" fill="var(--green)" font-size="9" text-anchor="end">Objetivo ${fmt(goal)}</text>`;
       vals.forEach((v, i) => {
+        const cx = pl + i * bw2 + bw2 / 2, last = i === n - 1, ok = v.s != null && v.s >= goal;
+        svg += `<rect x="${(cx - rr).toFixed(1)}" y="${ctop}" width="${bwid.toFixed(1)}" height="${ch2}" rx="${rr.toFixed(1)}" fill="#ffffff07"></rect>`;
         if (v.s == null) return;
-        const h = Math.max(1, ch2 * v.s / mx), x = pl + i * bw2;
-        svg += `<rect x="${(x + bw2 * 0.12).toFixed(1)}" y="${(CH - cpb - h).toFixed(1)}" width="${(bw2 * 0.76).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${stepsColor(v.s, goal)}"${stepsMode === 'd' && v.d === today ? ' opacity="0.65"' : ''}></rect>`;
+        const h = Math.max(bwid, ch2 * v.s / mx), y = CH - cpb - h;
+        svg += `<rect class="sw-bar" x="${(cx - rr).toFixed(1)}" y="${y.toFixed(1)}" width="${bwid.toFixed(1)}" height="${h.toFixed(1)}" rx="${rr.toFixed(1)}" fill="${last ? 'url(#ssg)' : ok ? '#ff8a5b66' : '#ffffff1f'}" style="transform-origin:${cx.toFixed(1)}px ${CH - cpb}px; animation-delay:${(i * Math.min(0.06, 0.9 / n)).toFixed(3)}s;${last ? ' filter:drop-shadow(0 0 6px #ff7a4588);' : ''}"></rect>`;
       });
+      svg += `<line x1="${pl}" x2="${CW - pl}" y1="${gy2.toFixed(1)}" y2="${gy2.toFixed(1)}" stroke="#ffffff40" stroke-width="1" stroke-dasharray="4 4"></line><text x="${CW - pl}" y="${(gy2 - 4).toFixed(1)}" fill="#ffffff80" font-size="9" font-weight="700" text-anchor="end">Objetivo ${fmt(goal)}</text>`;
       const fl = v => { const p = v.d.split('-'); return stepsMode === 'm' ? p[1] + '/' + p[0].slice(2) : p[2] + '/' + p[1]; };
-      svg += `<text x="${pl}" y="${CH - 4}" fill="var(--text-dim)" font-size="9">${fl(vals[0])}</text><text x="${CW - pl}" y="${CH - 4}" fill="var(--text-dim)" font-size="9" text-anchor="end">${fl(vals[n - 1])}</text></svg>`;
+      svg += `<text x="${pl}" y="${CH - 4}" fill="var(--text-dim)" font-size="9.5" font-weight="700">${fl(vals[0])}</text><text x="${CW - pl}" y="${CH - 4}" fill="var(--accent)" font-size="9.5" font-weight="800" text-anchor="end">${stepsMode === 'd' ? 'HOY' : fl(vals[n - 1])}</text></svg>`;
       document.getElementById('steps-chart').innerHTML = svg;
       const withData = vals.filter(v => v.s != null);
       const best = withData.length ? withData.reduce((a, b) => b.s > a.s ? b : a) : null;
       document.getElementById('steps-best').textContent = best ? 'Mejor ' + (stepsMode === 'w' ? 'semana' : stepsMode === 'm' ? 'mes' : 'día') + ': ' + best.lbl + ' · ' + fmt(best.s) + (stepsMode === 'd' ? ' pasos' : ' pasos/día de media') : '';
       const pv = withData.map(v => v.s), pavg = pv.length ? Math.round(pv.reduce((a, b) => a + b, 0) / pv.length) : null, phit = pv.filter(v => v >= goal).length;
-      document.getElementById('steps-stats').innerHTML = card('Media', fmt(pavg)) + card('Cumplen objetivo', pv.length ? Math.round(phit * 100 / pv.length) + ' %' : '—', 'var(--green)') + card('Mejor', fmt(best ? best.s : null));
+      document.getElementById('steps-stats').innerHTML = card('Media', fmt(pavg)) + card('Cumplen objetivo', pv.length ? Math.round(phit * 100 / pv.length) + ' %' : '—', 'var(--accent)') + card('Mejor', fmt(best ? best.s : null));
       const rows = stepsData.slice().sort((a, b) => b.day.localeCompare(a.day)).slice(0, 14);
-      document.getElementById('steps-list').innerHTML = rows.map(r => `<div style="display:flex; justify-content:space-between; padding:7px 4px; border-bottom:1px solid var(--card-border); font-size:0.9rem;"><span>${formatDate(r.day)}</span><b style="color:${stepsColor(r.steps, goal)};">${fmt(r.steps)}</b></div>`).join('');
+      document.getElementById('steps-list').innerHTML = rows.map(r => `<div style="display:flex; justify-content:space-between; padding:7px 4px; border-bottom:1px solid var(--card-border); font-size:0.9rem;"><span>${formatDate(r.day)}</span><b style="color:${r.steps >= goal ? 'var(--accent)' : 'var(--red)'};">${fmt(r.steps)}</b></div>`).join('');
       // estado y aviso
       const last = stepsData.length ? stepsData.reduce((a, b) => a.day > b.day ? a : b).day : null;
       const warn = document.getElementById('steps-warn');

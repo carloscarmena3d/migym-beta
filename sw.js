@@ -1,6 +1,6 @@
 // MiGymApp BETA - Service Worker (versión de prueba del nuevo diseño)
 // Solo controla la carpeta /beta/. Nunca borra las cachés de la app real.
-const CACHE = 'migymapp-beta-32';
+const CACHE = 'migymapp-beta-33';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -22,12 +22,16 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // La página principal se pide siempre con una marca de tiempo para saltarse la caché de GitHub Pages
+  const net = req.mode === 'navigate'
+    ? fetch(req.url + (req.url.indexOf('?') < 0 ? '?' : '&') + '_v=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+    : fetch(req, { cache: 'no-cache' });
   event.respondWith(
-    fetch(req, { cache: 'no-cache' })
+    net
       .then(res => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
+          caches.open(CACHE).then(c => c.put(req.mode === 'navigate' ? './index.html' : req, copy));
         }
         return res;
       })
