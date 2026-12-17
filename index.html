@@ -730,6 +730,24 @@
     :root { --fg-fruta:#ff6b6b; --fg-verdura:#5fd38d; --fg-hortaliza:#ff9f43; --fg-carne_roja:#e05561; --fg-carne_blanca:#f3c9a0; --fg-pescado:#5aa9ff; --fg-huevo:#ffd166; --fg-lacteo:#dfe8ff; --fg-cereal:#e0b36a; --fg-legumbre:#b08968; --fg-fruto_seco:#c98b55; --fg-grasa:#d4e157; --fg-suplemento:#a593ff; --fg-dulce:#f15bb5; --fg-bebida:#2ec4b6; --fg-salsa:#ff8a5b; --fg-otro:#7d8aa3; }
     #nu-fgroup, #nu-pick-group, #nu-f-group { padding:12px 10px; border:1px solid #ffffff1a; color:var(--text); font-size:0.9rem; height:auto; appearance:auto; }
     #nu-fgroup option, #nu-pick-group option, #nu-f-group option { background:#0b1322; color:var(--text); }
+    .nu-tick { width:30px; height:30px; border-radius:50%; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; border:2px solid #ffffff40; background:transparent; cursor:pointer; padding:0; }
+    .nu-tick.on { border:none; background:var(--ag); box-shadow:0 0 12px rgba(255,138,91,0.45); }
+    .nu-tick svg { width:15px; height:15px; }
+    .nu-daynav { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:2px 0 8px; }
+    .nu-daynav button { width:36px; height:36px; border-radius:50%; background:transparent; border:1px solid #ffffff1f; color:var(--text); display:flex; align-items:center; justify-content:center; padding:0; }
+    .nu-daynav button:disabled { opacity:0.25; }
+    .nu-wk { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; text-align:center; margin-top:8px; }
+    .nu-wk > div { padding:6px 0; border-radius:10px; cursor:pointer; }
+    .nu-wk > div.sel { background:#ffffff10; }
+    .nu-wk .d { font-size:0.68rem; color:var(--text-dim); font-weight:800; }
+    .nu-wk .k { font-size:0.78rem; font-weight:700; margin-top:3px; }
+    .nu-wk .dot { width:8px; height:8px; border-radius:50%; margin:4px auto 0; }
+    .nu-fit-row { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #ffffff10; }
+    .nu-adj { width:30px; height:30px; border-radius:50%; flex-shrink:0; border:1px solid #ffffff26; background:transparent; color:var(--text-dim); display:flex; align-items:center; justify-content:center; padding:0; }
+    .nu-adj.on { background:var(--ag); color:#1a0d06; border-color:transparent; }
+    .nu-chip { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:30px; border:1px solid #ffffff1f; background:#ffffff08; color:var(--text); font-size:0.8rem; margin:4px 4px 0 0; cursor:pointer; }
+    .nu-chip.used { border-color:var(--accent); color:var(--accent); }
+    .nu-fit-score { position:sticky; top:-20px; z-index:3; margin:10px -6px 0; padding:12px 12px 10px; border-radius:16px; background:linear-gradient(165deg, #162238f7, #0d1527fa); border:1px solid #ffffff14; }
     .nu-grp-h { display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px solid var(--card-border); cursor:pointer; }
     .nu-grp-ic { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:color-mix(in srgb, var(--gcol) 18%, transparent); color:var(--gcol); }
     .nu-grp-h .chev { margin-left:auto; color:var(--text-dim); transition:transform .2s; }
@@ -1937,7 +1955,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 18</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 19</p>
     </div>
   </div>
 
@@ -2294,8 +2312,8 @@
   <div id="modal-nutri-fit" class="modal-overlay hidden">
     <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
       <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-nutri-fit')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-      <h2>Cuadrar un extra</h2>
-      <div style="font-size:0.78rem; color:var(--text-dim);">Añade lo que vas a comer de más (p. ej. tu pizza) y mira qué queda y qué cambiar en el plan. No modifica tu plan.</div>
+      <h2>Cuadrar macros</h2>
+      <div style="font-size:0.78rem; color:var(--text-dim);">Arriba lo que vas a comer; abajo lo que quitas del plan a cambio. Cuando las dos partes igualan, está cuadrado.</div>
       <div id="nu-fit-body"></div>
     </div>
   </div>
@@ -5417,6 +5435,8 @@
       try {
         const nl = nuReportLines();
         if (nl) { L.push(''); L.push('## Objetivos de nutrición (plan diario)'); nl.forEach(x => L.push(x)); }
+        const ll = nuLogReportLines(a, b);
+        if (ll) { L.push(''); L.push('## Lo que ha comido (registro diario)'); ll.forEach(x => L.push(x)); }
       } catch (e) {}
       return L.join('\n').trim();
     }
@@ -5712,7 +5732,9 @@
       return { col, w: Math.max(0, Math.min(100, r * 100)) };
     }
 
-    function openNutrition() { nuEnsure(); openModal('modal-nutri'); nuTabSet(nuTab); }
+    function openNutrition() { nuEnsure(); if (!nuKeepDate) nuDate = null; nuKeepDate = false; openModal('modal-nutri'); nuTabSet(nuTab); }
+    let nuKeepDate = false;
+    function nuOpenDate(iso) { nuDate = iso === todayISO() ? null : iso; nuTab = 'dia'; nuKeepDate = true; navGo('nutri'); }
     function nuTabSet(t) {
       nuTab = t;
       ['dia', 'com', 'ali'].forEach(k => {
@@ -5726,40 +5748,151 @@
       if (nuTab === 'dia') nuRenderDay(); else if (nuTab === 'com') nuRenderMeals(); else nuRenderFoodList();
     }
 
-    // ---------- Día ----------
-    function nuSetMode(m) { nuMode = m; nuRenderDay(); }
+    // ---------- Día (plan + registro de lo comido) ----------
+    // db.nutrition.log = { 'YYYY-MM-DD': { t: tipo de día, s: { idBloque: { ok: true = comido tal cual el plan | false = comido distinto, items: [{ t, id, q, n, kcal, p, c, f }] } } } }
+    // Cada item guarda sus valores al registrarlo, para que el historial no cambie si luego se edita el plan o un alimento.
+    let nuDate = null;
+    function nuDateCur() { return nuDate || todayISO(); }
+    function nuLog(iso, make) { const n = nuEnsure(); if (!n.log || typeof n.log !== 'object') n.log = {}; if (!n.log[iso] && make) n.log[iso] = { s: {} }; return n.log[iso] || null; }
+    function nuSnap(e) {
+      const m = nuEntryMac(e), nm = e.t === 'm' ? (nuMeal(e.id) || {}).name : (nuFood(e.id) || {}).name;
+      return { t: e.t, id: e.id, q: e.q, n: nm || '?', kcal: m.kcal, p: m.p, c: m.c, f: m.f };
+    }
+    function nuItemName(it) { return it.n + (it.t === 'm' ? (it.q !== 1 ? ' ×' + nuFmt(it.q) : '') : ' · ' + nuFmt(it.q) + ' g'); }
+    function nuItemsMac(items) { const x = nuZero(); (items || []).forEach(it => nuAdd(x, it)); return x; }
+    function nuTrainedOn(iso) { if (iso === todayISO()) return nuTrainedToday(); return (db.workouts || []).some(w => w && normalizeDate(w.date) === iso); }
+    function nuTypeFor(iso) {
+      const L = nuLog(iso), n = nuEnsure();
+      if (L && L.t && n.dayTypes.some(d => d.id === L.t)) return L.t;
+      if (iso === todayISO()) return nuDayType();
+      return nuTrainedOn(iso) ? 'train' : 'rest';
+    }
+    // Total del día: bloques registrados con lo comido; el resto, con el plan (previsión).
+    function nuDayView(iso) {
+      const n = nuEnsure(), t = nuTypeFor(iso), L = nuLog(iso), eaten = nuZero(), proj = nuZero();
+      let done = 0;
+      n.slots[t].forEach(sid => {
+        const sl = L && L.s && L.s[sid];
+        if (sl) { done++; const m = nuItemsMac(sl.items); nuAdd(eaten, m); nuAdd(proj, m); } else nuAdd(proj, nuSlotTotal(t, sid));
+      });
+      if (L && L.s) Object.keys(L.s).forEach(sid => { if (!n.slots[t].includes(sid)) { const m = nuItemsMac(L.s[sid].items); nuAdd(eaten, m); nuAdd(proj, m); done++; } });
+      return { t, eaten, proj, done, total: n.slots[t].length, any: done > 0 };
+    }
+    function nuLogClean(iso) { const n = nuEnsure(), L = n.log && n.log[iso]; if (L && (!L.s || !Object.keys(L.s).length)) delete n.log[iso]; }
+    function nuDateNav(d) {
+      const cur = nuDateCur(), nx = rpDayAdd(cur, d);
+      if (nx > todayISO()) return; nuDate = nx === todayISO() ? null : nx; nuRenderDay();
+    }
+    function nuDateLabel(iso) {
+      const t = todayISO(); if (iso === t) return 'Hoy'; if (iso === rpDayAdd(t, -1)) return 'Ayer';
+      const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' }).replace(/^./, c => c.toUpperCase());
+    }
+    function nuSetMode(m) {
+      const iso = nuDateCur();
+      if (iso === todayISO()) nuMode = m;
+      const L = nuLog(iso); if (L) { L.t = m === 'auto' ? nuDayType() : m; saveDB(); }
+      else if (iso !== todayISO()) { nuLog(iso, true).t = m === 'auto' ? (nuTrainedOn(iso) ? 'train' : 'rest') : m; saveDB(); }
+      nuRenderDay();
+    }
+    function nuSlotToggle(sid) {
+      const iso = nuDateCur(), t = nuTypeFor(iso), L = nuLog(iso, true), cur = L.s[sid];
+      if (cur) {
+        const undo = () => { delete L.s[sid]; nuLogClean(iso); saveDB(); nuRender(); };
+        if (cur.ok) undo(); else customConfirm('¿Quitar el registro de ' + nuSlotName(t, sid).toLowerCase() + '? Se borrará lo que apuntaste que comiste.', undo);
+        return;
+      }
+      const items = ((nuEnsure().plan[t] || {})[sid] || []).map(nuSnap);
+      L.t = t; L.s[sid] = { ok: true, items }; saveDB(); nuRender();
+    }
+    function nuSlotCustom(sid) {
+      const iso = nuDateCur(), t = nuTypeFor(iso), L = nuLog(iso, true);
+      L.t = t; L.s[sid] = { ok: false, items: ((nuEnsure().plan[t] || {})[sid] || []).map(nuSnap) }; saveDB(); nuRender();
+      showToast('Cambia o añade lo que comiste de verdad');
+    }
+    function nuSlotBackToPlan(sid) {
+      const iso = nuDateCur(), t = nuTypeFor(iso), L = nuLog(iso); if (!L) return;
+      customConfirm('¿Marcar ' + nuSlotName(t, sid).toLowerCase() + ' como comido tal cual el plan?', () => { L.s[sid] = { ok: true, items: ((nuEnsure().plan[t] || {})[sid] || []).map(nuSnap) }; saveDB(); nuRender(); });
+    }
+    function nuLogAdd(sid) {
+      const iso = nuDateCur();
+      nuOpenPick('both', 'Añadir a lo comido', e => { const L = nuLog(iso, true); if (!L.t) L.t = nuTypeFor(iso); if (!L.s[sid]) L.s[sid] = { ok: false, items: [] }; L.s[sid].ok = false; L.s[sid].items.push(nuSnap(e)); saveDB(); nuRender(); });
+    }
+    function nuLogItemMenu(sid, i) {
+      const iso = nuDateCur(), L = nuLog(iso), sl = L && L.s[sid], it = sl && sl.items[i]; if (!it) return;
+      customActionSheet(nuItemName(it), [
+        { label: 'Cambiar cantidad', action: () => nuAskQty(it.t, it.q, q => { const k = q / it.q; ['kcal', 'p', 'c', 'f'].forEach(x => it[x] *= k); it.q = q; sl.ok = false; saveDB(); nuRender(); }) },
+        { label: 'Quitar', danger: true, action: () => { sl.items.splice(i, 1); sl.ok = false; saveDB(); nuRender(); } }
+      ]);
+    }
     function nuRenderDay() {
-      const n = nuEnsure(), t = nuDayType(), g = n.goals[t], tot = nuDayTotals(t), el = document.getElementById('nu-tab-dia');
-      const auto = nuMode === 'auto', trained = nuTrainedToday();
-      let h = nuTypeSeg(t, 'nuSetMode');
-      h += `<div style="font-size:0.75rem; color:var(--text-dim); text-align:center; margin:4px 0 8px;">${auto ? (trained ? 'Hoy has entrenado: se usa el plan de entreno.' : 'Hoy no hay entreno registrado: se usa el plan de descanso.') : 'Elegido a mano.'} ${auto ? '' : '<a style="color:var(--accent);" onclick="nuSetMode(\'auto\')">Volver a automático</a>'}</div>`;
+      const n = nuEnsure(), iso = nuDateCur(), isToday = iso === todayISO(), v = nuDayView(iso), t = v.t, g = n.goals[t], el = document.getElementById('nu-tab-dia');
+      const L = nuLog(iso), chev = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="${d < 0 ? '15 18 9 12 15 6' : '9 18 15 12 9 6'}"></polyline></svg>`;
+      const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="#1a0d06" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      let h = `<div class="nu-daynav"><button onclick="nuDateNav(-1)" aria-label="Día anterior">${chev(-1)}</button><div style="text-align:center;"><div style="font-weight:800; font-style:italic; text-transform:uppercase;">${nuDateLabel(iso)}</div>${isToday ? '' : `<div style="font-size:0.72rem; color:var(--text-dim);">${formatDate(iso)}</div>`}</div><button onclick="nuDateNav(1)" aria-label="Día siguiente" ${isToday ? 'disabled' : ''}>${chev(1)}</button></div>`;
+      h += nuTypeSeg(t, 'nuSetMode');
+      const auto = nuMode === 'auto' && !(L && L.t);
+      if (isToday) h += `<div style="font-size:0.75rem; color:var(--text-dim); text-align:center; margin:4px 0 8px;">${auto ? (nuTrainedToday() ? 'Hoy has entrenado: plan de entreno.' : 'Hoy no hay entreno registrado: plan de descanso.') : 'Elegido a mano.'} ${auto ? '' : '<a style="color:var(--accent);" onclick="nuMode=\'auto\'; const L=nuLog(todayISO()); if(L){delete L.t; saveDB();} nuRenderDay()">Volver a automático</a>'}</div>`;
+      else h += '<div style="height:8px;"></div>';
       if (!(g.kcal > 0 || g.p > 0 || g.c > 0 || g.f > 0)) {
         h += `<div style="background:var(--surface-1); border:1px solid var(--yellow); color:var(--yellow); border-radius:12px; padding:10px; font-size:0.85rem; margin-bottom:8px;">Aún no has puesto objetivos para este tipo de día. <a style="text-decoration:underline;" onclick="nuOpenGoals()">Ponerlos</a></div>`;
       }
-      const kb = nuBar(tot.kcal, g.kcal);
+      const all = v.done >= v.total && v.total > 0, tot = v.proj, kb = nuBar(tot.kcal, g.kcal);
       h += `<div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:14px; padding:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:baseline;"><span style="font-size:0.8rem; color:var(--text-dim);">Calorías del plan</span><span style="font-size:1.1rem; font-weight:bold;">${Math.round(tot.kcal)} <span style="font-size:0.8rem; color:var(--text-dim); font-weight:normal;">/ ${Math.round(g.kcal)} kcal</span></span></div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline;"><span style="font-size:0.8rem; color:var(--text-dim);">${all ? 'Comido' : v.any ? 'Comido + lo que queda del plan' : 'Calorías del plan'}</span><span style="font-size:1.1rem; font-weight:bold;">${Math.round(tot.kcal)} <span style="font-size:0.8rem; color:var(--text-dim); font-weight:normal;">/ ${Math.round(g.kcal)} kcal</span></span></div>
         <div style="height:8px; background:var(--card-border); border-radius:4px; margin-top:6px; overflow:hidden;"><div style="height:100%; width:${kb.w}%; background:${kb.col};"></div></div>
-        <div style="font-size:0.75rem; color:var(--text-dim); margin-top:4px;">${g.kcal > 0 ? (tot.kcal <= g.kcal ? 'Quedan ' + Math.round(g.kcal - tot.kcal) + ' kcal' : 'Te pasas ' + Math.round(tot.kcal - g.kcal) + ' kcal') : ''}</div>
+        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-dim); margin-top:4px;"><span>${g.kcal > 0 ? (tot.kcal <= g.kcal ? 'Quedan ' + Math.round(g.kcal - tot.kcal) + ' kcal' : 'Te pasas ' + Math.round(tot.kcal - g.kcal) + ' kcal') : ''}</span><span>${v.done} de ${v.total} registrados</span></div>
         <div style="display:flex; gap:8px; margin-top:10px;">${[['p', 'Proteínas'], ['c', 'Hidratos'], ['f', 'Grasas']].map(([k, l]) => {
           const b = nuBar(tot[k], g[k]), d = g[k] - tot[k];
           return `<div style="flex:1;"><div style="font-size:0.7rem; color:var(--text-dim);">${l}</div><div style="font-size:0.9rem; font-weight:bold;">${nuFmt(tot[k])}<span style="font-size:0.7rem; color:var(--text-dim); font-weight:normal;"> / ${nuFmt(g[k])} g</span></div><div style="height:6px; background:var(--card-border); border-radius:3px; margin-top:3px; overflow:hidden;"><div style="height:100%; width:${b.w}%; background:${b.col};"></div></div><div style="font-size:0.68rem; color:${g[k] > 0 ? b.col : 'var(--text-dim)'}; margin-top:2px;">${g[k] > 0 ? (d >= 0 ? 'faltan ' + nuFmt(d) : 'sobran ' + nuFmt(-d)) : ''}</div></div>`;
         }).join('')}</div>
       </div>`;
+      h += `<button class="btn btn-secondary" onclick="nuFitOpen()" style="margin-top:10px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:6px;"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>Cuadrar macros</button>`;
       n.slots[t].forEach(sid => {
-        const sl = { name: nuEsc(nuSlotName(t, sid)) }, sg = nuBlockEff(t, sid);
-        const list = (n.plan[t][sid] || []), st = nuSlotTotal(t, sid);
-        h += `<div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:10px; margin-top:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:bold;">${sl.name}</span><span style="font-size:0.78rem; color:var(--text-dim);">${Math.round(st.kcal)}${sg.kcal > 0 ? ' / ' + Math.round(sg.kcal) : ''} kcal · P ${nuFmt(st.p)} · H ${nuFmt(st.c)} · G ${nuFmt(st.f)}</span></div>`;
-        list.forEach((e, i) => {
+        const sl = L && L.s && L.s[sid], name = nuEsc(nuSlotName(t, sid)), sg = nuBlockEff(t, sid), plan = (n.plan[t][sid] || []), pt = nuSlotTotal(t, sid);
+        if (sl && sl.ok) {
+          const m = nuItemsMac(sl.items);
+          h += `<div class="card" style="--gc:var(--accent); background:var(--surface-1); padding:10px 12px; margin:10px 0 0;"><div style="display:flex; align-items:center; gap:10px;"><button class="nu-tick on" onclick="nuSlotToggle('${sid}')" aria-label="Quitar registro">${tick}</button><div style="flex:1; min-width:0;"><div style="font-weight:bold;">${name}</div><div style="font-size:0.72rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sl.items.length ? sl.items.map(it => nuEsc(it.n)).join(' · ') : 'Vacío'}</div></div><span style="font-size:0.8rem; color:var(--text-dim); white-space:nowrap;">${Math.round(m.kcal)} kcal</span></div></div>`;
+          return;
+        }
+        if (sl) {
+          const m = nuItemsMac(sl.items);
+          h += `<div class="card" style="--gc:var(--accent); background:var(--surface-1); padding:10px 12px; margin:10px 0 0;"><div style="display:flex; align-items:center; gap:10px;"><button class="nu-tick on" onclick="nuSlotToggle('${sid}')" aria-label="Quitar registro">${tick}</button><div style="flex:1; min-width:0;"><div style="font-weight:bold;">${name}</div><div style="font-size:0.72rem; color:var(--accent);">Comido distinto al plan</div></div><div style="text-align:right; font-size:0.78rem;"><div style="font-weight:bold;">${Math.round(m.kcal)} kcal</div><div style="color:var(--text-dim); font-size:0.7rem;">plan ${Math.round(pt.kcal)}</div></div></div>`;
+          sl.items.forEach((it, i) => { h += `<div onclick="nuLogItemMenu('${sid}',${i})" style="display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid #ffffff10; margin-top:6px; cursor:pointer;"><span style="font-size:0.88rem;">${nuEsc(nuItemName(it))}</span><span style="font-size:0.75rem; color:var(--text-dim); white-space:nowrap;">${Math.round(it.kcal)} kcal</span></div>`; });
+          if (!sl.items.length) h += `<div style="font-size:0.78rem; color:var(--text-dim); margin-top:6px;">No comiste nada en este bloque.</div>`;
+          h += `<div style="display:flex; gap:8px; margin-top:8px;"><button class="btn btn-secondary btn-small" onclick="nuLogAdd('${sid}')" style="margin:0; flex:1;">Añadir</button><button class="btn btn-secondary btn-small" onclick="nuSlotBackToPlan('${sid}')" style="margin:0; flex:1;">Volver al plan</button></div></div>`;
+          return;
+        }
+        h += `<div class="card" style="--gc:var(--red); background:var(--surface-1); padding:10px 12px; margin:10px 0 0;"><div style="display:flex; align-items:center; gap:10px;"><button class="nu-tick" onclick="nuSlotToggle('${sid}')" aria-label="Marcar como comido"></button><span style="font-weight:bold; flex:1;">${name}</span><span style="font-size:0.76rem; color:var(--text-dim); text-align:right;">${Math.round(pt.kcal)}${sg.kcal > 0 ? ' / ' + Math.round(sg.kcal) : ''} kcal<br>P ${nuFmt(pt.p)} · H ${nuFmt(pt.c)} · G ${nuFmt(pt.f)}</span></div>`;
+        plan.forEach((e, i) => {
           const m = nuEntryMac(e);
-          h += `<div onclick="nuEntryMenu('${t}','${sid}',${i})" style="display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid var(--card-border); margin-top:6px; cursor:pointer;"><span style="font-size:0.88rem;">${nuEsc(nuEntryName(e))}</span><span style="font-size:0.75rem; color:var(--text-dim); white-space:nowrap;">${Math.round(m.kcal)} kcal</span></div>`;
+          h += `<div onclick="nuEntryMenu('${t}','${sid}',${i})" style="display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid #ffffff10; margin-top:6px; cursor:pointer;"><span style="font-size:0.88rem;">${nuEsc(nuEntryName(e))}</span><span style="font-size:0.75rem; color:var(--text-dim); white-space:nowrap;">${Math.round(m.kcal)} kcal</span></div>`;
         });
-        if (!list.length) h += `<div style="font-size:0.78rem; color:var(--text-dim); margin-top:6px;">Vacío</div>`;
-        h += `<button class="btn btn-secondary btn-small" onclick="nuAddToSlot('${t}','${sid}')" style="margin:8px 0 0;">Añadir</button></div>`;
+        if (!plan.length) h += `<div style="font-size:0.78rem; color:var(--text-dim); margin-top:6px;">Vacío</div>`;
+        h += `<div style="display:flex; gap:8px; margin-top:8px;"><button class="btn btn-secondary btn-small" onclick="nuAddToSlot('${t}','${sid}')" style="margin:0; flex:1; white-space:nowrap; padding-left:6px; padding-right:6px;">Añadir al plan</button><button class="btn btn-secondary btn-small" onclick="nuSlotCustom('${sid}')" style="margin:0; flex:1; white-space:nowrap; padding-left:6px; padding-right:6px;">Comí otra cosa</button></div></div>`;
       });
-      h += `<button class="btn btn-secondary" onclick="nuFitOpen()" style="margin-top:12px;">Cuadrar un extra (pizza, etc.)</button>`;
+      h += `<div style="font-size:0.72rem; color:var(--text-dim); text-align:center; margin-top:8px;">Toca el círculo de un bloque cuando lo hayas comido tal cual. Si comiste otra cosa, pulsa «Comí otra cosa».</div>`;
+      h += nuWeekHTML(iso);
       el.innerHTML = h;
+    }
+    // Resumen semanal (lunes a domingo) de lo registrado.
+    function nuWeekHTML(iso) {
+      const d = new Date(iso + 'T12:00:00'), dow = (d.getDay() + 6) % 7, mon = rpDayAdd(iso, -dow), today = todayISO(), n = nuEnsure();
+      const days = [0, 1, 2, 3, 4, 5, 6].map(i => rpDayAdd(mon, i)), sum = nuZero(), gsum = nuZero(); let cnt = 0, full = 0;
+      const cells = days.map((x, i) => {
+        const v = nuDayView(x), g = n.goals[v.t] || nuZero();
+        let dot = 'transparent', k = '–';
+        if (v.any && x <= today) {
+          cnt++; nuAdd(sum, v.eaten); nuAdd(gsum, g); if (v.done >= v.total) full++;
+          k = Math.round(v.eaten.kcal); dot = v.done >= v.total ? nuBar(v.eaten.kcal, g.kcal).col : '#ffffff40';
+        }
+        return `<div class="${x === iso ? 'sel' : ''}" onclick="${x <= today ? `nuDate=${x === today ? 'null' : `'${x}'`}; nuRenderDay()` : ''}"><div class="d">${'LMXJVSD'[i]}</div><div class="k" style="${x > today ? 'opacity:.3;' : ''}">${k}</div><div class="dot" style="background:${dot};"></div></div>`;
+      }).join('');
+      let h = `<div class="card" style="--gc:var(--accent); background:var(--surface-1); padding:12px; margin-top:14px;"><div style="display:flex; justify-content:space-between; align-items:baseline;"><span style="font-weight:800; font-style:italic; text-transform:uppercase; font-size:0.85rem;">Semana</span><span style="font-size:0.72rem; color:var(--text-dim);">kcal comidas por día</span></div><div class="nu-wk">${cells}</div>`;
+      if (cnt) {
+        const a = k => sum[k] / cnt, ga = k => gsum[k] / cnt;
+        h += `<div style="font-size:0.78rem; margin-top:10px; border-top:1px solid #ffffff10; padding-top:8px;">Media de ${cnt} día${cnt > 1 ? 's' : ''} registrado${cnt > 1 ? 's' : ''}${full < cnt ? ' (' + (cnt - full) + ' a medias)' : ''}: <b>${Math.round(a('kcal'))} kcal</b>${ga('kcal') > 0 ? ' de ' + Math.round(ga('kcal')) : ''}</div><div style="font-size:0.74rem; color:var(--text-dim); margin-top:2px;">P ${nuFmt(a('p'))} · H ${nuFmt(a('c'))} · G ${nuFmt(a('f'))} g${ga('p') > 0 ? ` (objetivo P ${nuFmt(ga('p'))} · H ${nuFmt(ga('c'))} · G ${nuFmt(ga('f'))})` : ''}</div>`;
+      } else h += `<div style="font-size:0.75rem; color:var(--text-dim); margin-top:8px;">Aún no has registrado comidas esta semana.</div>`;
+      return h + '</div>';
     }
     function nuAddToSlot(t, sid) {
       nuOpenPick('both', 'Añadir a ' + nuSlotName(t, sid).toLowerCase(), e => {
@@ -6131,6 +6264,20 @@
     function nuPickNewFood() { nuFoodEditOpen(null, f => { if (nuPick) { nuPick.tab = 'f'; nuPickRender(); } }); }
 
     // ---------- Resumen para el Reporte IA ----------
+    function nuLogReportLines(a, b) {
+      const n = db.nutrition; if (!n || !n.log) return null;
+      const days = Object.keys(n.log).filter(d => d >= a && d <= b).sort(), L = [];
+      if (!days.length) return null;
+      const sum = nuZero(); let cnt = 0;
+      days.forEach(d => {
+        const v = nuDayView(d); if (!v.any) return; cnt++; nuAdd(sum, v.eaten);
+        const g = n.goals[v.t] || {}, lg = n.log[d], custom = Object.keys(lg.s || {}).filter(sid => !lg.s[sid].ok).map(sid => nuSlotName(v.t, sid).toLowerCase());
+        L.push('- ' + formatDate(d) + ' (' + nuTypeName(v.t).toLowerCase() + '): ' + Math.round(v.eaten.kcal) + ' kcal' + (g.kcal > 0 ? ' de ' + Math.round(g.kcal) : '') + '; P ' + nuFmt(v.eaten.p) + ' g, H ' + nuFmt(v.eaten.c) + ' g, G ' + nuFmt(v.eaten.f) + ' g. Bloques registrados ' + v.done + '/' + v.total + (custom.length ? ' (distinto al plan: ' + custom.join(', ') + ')' : '') + '.');
+      });
+      if (!cnt) return null;
+      L.push('- Media de ' + cnt + ' días registrados: ' + Math.round(sum.kcal / cnt) + ' kcal; P ' + nuFmt(sum.p / cnt) + ' g, H ' + nuFmt(sum.c / cnt) + ' g, G ' + nuFmt(sum.f / cnt) + ' g.');
+      return L;
+    }
     function nuReportLines() {
       const n = db.nutrition; if (!n || !n.goals) return null;
       const L = [];
@@ -6311,56 +6458,111 @@
     }
 
 
-    // ---------- Cuadrar macros con un extra (V4.94) ----------
-    let nuExtras = [], nuFitType = 'train';
-    function nuFitOpen() { nuFitType = nuDayType(); nuExtras = []; openModal('modal-nutri-fit'); nuFitRender(); }
-    function nuFitAdd() { nuOpenPick('both', 'Añadir extra', e => { nuExtras.push(e); nuFitRender(); }); }
-    function nuFitRemove(i) { nuExtras.splice(i, 1); nuFitRender(); }
-    function nuSigned(x) { const r = Math.round(x * 10) / 10; return (r > 0 ? '+' : r < 0 ? '−' : '') + nuFmt(Math.abs(r)); }
-    function nuFitScore(t, g) { return Math.abs(t.kcal - g.kcal) + 4 * Math.abs(t.p - g.p) + 4 * Math.abs(t.c - g.c) + 9 * Math.abs(t.f - g.f); }
-    function nuFitSuggest(t, goal, total) {
-      const n = nuEnsure(), base = nuFitScore(total, goal), out = [];
-      n.slots[t].forEach(sid => (n.plan[t][sid] || []).forEach((e, idx) => {
-        const m = nuEntryMac(e); if (m.kcal <= 0) return;
-        let best = null;
-        const ks = [0, 0.25, 0.5, 0.75];
-        const exc = total.kcal - goal.kcal; if (exc > 0) { const k = Math.round((m.kcal - exc) / m.kcal * 20) / 20; if (k > 0 && k < 1) ks.push(k); }
-        ks.forEach(k => {
-          const res = { kcal: total.kcal - m.kcal * (1 - k), p: total.p - m.p * (1 - k), c: total.c - m.c * (1 - k), f: total.f - m.f * (1 - k) };
-          const sc = nuFitScore(res, goal); if (!best || sc < best.sc) best = { k, res, sc };
-        });
-        if (best && best.sc < base) out.push({ sid, e, k: best.k, res: best.res, sc: best.sc });
-      }));
-      return out.sort((a, b) => a.sc - b.sc).slice(0, 4);
+    // ---------- Cuadrar macros ----------
+    // A = lo que voy a comer; B = lo que quito del plan (cada item recuerda su bloque). Los marcados como «ajustables» los recalcula la app.
+    let nuFit = null;
+    const NU_FIT_TOL = { kcal: 50, g: 10 };
+    function nuFitOpen() { nuFit = { t: nuTypeFor(nuDateCur()), A: [], B: [] }; openModal('modal-nutri-fit'); nuFitRender(); }
+    function nuFitSetType(t) { nuFit.t = t; nuFit.B = []; nuFitRender(); }
+    function nuFitAddA() { nuOpenPick('both', 'Lo que voy a comer', e => { nuFit.A.push(Object.assign({}, e)); nuFitRender(); }); }
+    function nuFitAddSlot(sid) {
+      const t = nuFit.t, plan = (nuEnsure().plan[t] || {})[sid] || [];
+      if (!plan.length) { showToast('Ese bloque está vacío en el plan'); return; }
+      if (nuFit.B.some(x => x.sid === sid)) { nuFit.B = nuFit.B.filter(x => x.sid !== sid); nuFitRender(); return; }
+      plan.forEach(e => nuFit.B.push(Object.assign({}, e, { sid, max: e.q }))); nuFitRender();
     }
-    function nuFitSetType(t) { nuFitType = t; nuFitRender(); }
-    function nuFitRender() {
-      const n = nuEnsure(), t = nuFitType, g = Object.assign({}, n.goals[t]);
-      if (!(g.kcal > 0)) g.kcal = g.p * 4 + g.c * 4 + g.f * 9;
-      const plan = nuDayTotals(t), ex = nuZero(); nuExtras.forEach(e => nuAdd(ex, nuEntryMac(e)));
-      const tot = nuAdd(Object.assign({}, plan), ex);
-      let h = nuTypeSeg(t, 'nuFitSetType');
-      h += `<div style="margin-top:10px;">` + nuExtras.map((e, i) => `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--card-border);"><span style="font-size:0.88rem;">${nuEsc(nuEntryName(e))} <span style="color:var(--text-dim); font-size:0.75rem;">· ${Math.round(nuEntryMac(e).kcal)} kcal</span></span><button class="btn btn-secondary btn-small" onclick="nuFitRemove(${i})" style="margin:0; width:auto; padding:4px 10px;">Quitar</button></div>`).join('') + `</div>`;
-      h += `<button class="btn btn-secondary" onclick="nuFitAdd()" style="margin-top:8px;">Añadir extra (comida o alimento)</button>`;
-      if (!(g.kcal > 0)) { h += `<div style="color:var(--yellow); font-size:0.85rem; margin-top:10px;">Primero pon tus objetivos (icono de diana en Nutrición).</div>`; document.getElementById('nu-fit-body').innerHTML = h; return; }
-      const rows = [['kcal', 'Calorías', 'kcal'], ['p', 'Proteínas', 'g'], ['c', 'Hidratos', 'g'], ['f', 'Grasas', 'g']];
-      h += `<div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:12px; padding:10px; margin-top:10px; font-size:0.82rem;">
-        <div style="display:grid; grid-template-columns:1.3fr 1fr 1fr 1fr; gap:4px; color:var(--text-dim); font-size:0.7rem; text-align:right;"><span></span><span>Total</span><span>Objetivo</span><span>Resta</span></div>` +
-        rows.map(([k, l, u]) => { const d = g[k] - tot[k], b = nuBar(tot[k], g[k]); return `<div style="display:grid; grid-template-columns:1.3fr 1fr 1fr 1fr; gap:4px; text-align:right; padding:4px 0; border-top:1px solid var(--card-border); margin-top:4px;"><span style="text-align:left;">${l}</span><span>${nuFmt(tot[k])}</span><span>${nuFmt(g[k])}</span><span style="color:${b.col}; font-weight:bold;">${d >= 0 ? nuFmt(d) : '−' + nuFmt(-d)}</span></div>`; }).join('') + `<div style="font-size:0.7rem; color:var(--text-dim); margin-top:6px;">«Resta» = lo que aún puedes comer; en negativo, lo que te pasas.</div></div>`;
-      if (nuExtras.length) {
-        const over = tot.kcal > g.kcal * 1.02 || tot.p > g.p * 1.05 && g.p > 0 || tot.c > g.c * 1.05 && g.c > 0 || tot.f > g.f * 1.05 && g.f > 0;
-        if (!over) h += `<div style="margin-top:10px; color:var(--green); font-size:0.88rem;">Cabe en el día sin tocar nada del plan.</div>`;
-        else {
-          const sug = nuFitSuggest(t, g, tot);
-          h += `<div style="font-size:0.85rem; font-weight:bold; margin-top:12px;">Para encajarlo, prueba una de estas:</div>`;
-          h += sug.length ? sug.map(s => {
-            const nm = s.e.t === 'm' ? (nuMeal(s.e.id) || { name: '?' }).name : (nuFood(s.e.id) || { name: '?' }).name;
-            const sl = nuSlotName(t, s.sid), newQ = Math.round(s.e.q * s.k * 100) / 100;
-            const what = s.k === 0 ? `Quitar «${nuEsc(nm)}» de ${sl.toLowerCase()}` : `Reducir «${nuEsc(nm)}» de ${sl.toLowerCase()} a ${s.e.t === 'm' ? '×' + nuFmt(newQ) : nuFmt(newQ) + ' g'}`;
-            return `<div style="background:var(--surface-1); border:1px solid var(--card-border); border-radius:10px; padding:8px 10px; margin-top:6px;"><div style="font-size:0.88rem;">${what}</div><div style="font-size:0.74rem; color:var(--text-dim); margin-top:2px;">Quedaría: ${Math.round(s.res.kcal)} kcal (${nuSigned(s.res.kcal - g.kcal)}) · P ${nuSigned(s.res.p - g.p)} · H ${nuSigned(s.res.c - g.c)} · G ${nuSigned(s.res.f - g.f)} frente al objetivo</div></div>`;
-          }).join('') : `<div style="font-size:0.82rem; color:var(--text-dim); margin-top:6px;">Ningún cambio de una sola comida mejora el día. Prueba a quitar dos a mano en la pestaña Día.</div>`;
-        }
+    function nuFitAddFromPlan() {
+      const n = nuEnsure(), t = nuFit.t, opts = [];
+      n.slots[t].forEach(sid => (n.plan[t][sid] || []).forEach(e => {
+        if (nuFit.B.some(x => x.sid === sid && x.t === e.t && x.id === e.id)) return;
+        opts.push({ label: nuSlotName(t, sid) + ' · ' + nuEntryName(e), action: () => { nuFit.B.push(Object.assign({}, e, { sid, max: e.q })); nuFitRender(); } });
+      }));
+      if (!opts.length) { showToast('Ya está todo el plan añadido'); return; }
+      customActionSheet('Quitar del plan', opts);
+    }
+    function nuFitItemMenu(side, i) {
+      const L = nuFit[side], e = L[i]; if (!e) return;
+      customActionSheet(nuEntryName(e), [
+        { label: 'Cambiar cantidad', action: () => nuAskQty(e.t, e.q, q => { e.q = e.max != null ? Math.min(q, e.max) : q; if (e.max != null && q > e.max) showToast('No puedes quitar más de lo que hay en el plan'); nuFitRender(); }) },
+        { label: 'Quitar de aquí', danger: true, action: () => { L.splice(i, 1); nuFitRender(); } }
+      ]);
+    }
+    function nuFitToggleAdj(side, i) { const e = nuFit[side][i]; if (e) { e.adj = !e.adj; nuFitRender(); } }
+    function nuFitTotals() { const A = nuZero(), B = nuZero(); nuFit.A.forEach(e => nuAdd(A, nuEntryMac(e))); nuFit.B.forEach(e => nuAdd(B, nuEntryMac(e))); return { A, B, D: { kcal: A.kcal - B.kcal, p: A.p - B.p, c: A.c - B.c, f: A.f - B.f } }; }
+    function nuFitOk(D) { return Math.abs(D.kcal) <= NU_FIT_TOL.kcal && Math.abs(D.p) <= NU_FIT_TOL.g && Math.abs(D.c) <= NU_FIT_TOL.g && Math.abs(D.f) <= NU_FIT_TOL.g; }
+    // Ajuste: busca las cantidades de los alimentos marcados que dejan la diferencia lo más cerca de 0 (en kcal de cada macro).
+    function nuFitSolve() {
+      const vars = [];
+      ['A', 'B'].forEach(side => nuFit[side].forEach(e => { if (!e.adj) return; const u = nuEntryMac(Object.assign({}, e, { q: 1 })); if (u.kcal <= 0 && u.p <= 0 && u.c <= 0 && u.f <= 0) return; vars.push({ e, s: side === 'A' ? 1 : -1, u, max: e.max != null ? e.max : (e.t === 'm' ? 10 : 2000) }); }));
+      if (!vars.length) { customAlert('Marca primero, con el botón de las flechas, qué alimentos puede cambiar la app. Por ejemplo: pollo para la proteína, aceite para la grasa, arroz o pasta para los hidratos.'); return; }
+      const W = { p: 16, c: 16, f: 81, kcal: 4 }, K = ['p', 'c', 'f', 'kcal'];
+      const D = () => { const x = nuFitTotals().D; return x; };
+      for (let it = 0; it < 400; it++) {
+        let moved = 0;
+        vars.forEach(v => {
+          const d = D(), rest = {}; K.forEach(k => rest[k] = d[k] - v.s * v.e.q * v.u[k]);
+          let num = 0, den = 0; K.forEach(k => { num += W[k] * rest[k] * v.u[k]; den += W[k] * v.u[k] * v.u[k]; });
+          if (den <= 0) return; let q = -num / (v.s * den); q = Math.max(0, Math.min(v.max, q));
+          moved += Math.abs(q - v.e.q); v.e.q = q;
+        });
+        if (moved < 1e-4) break;
       }
+      vars.forEach(v => { const e = v.e; e.q = e.t === 'm' ? Math.round(e.q * 20) / 20 : (e.q >= 20 ? Math.round(e.q / 5) * 5 : Math.round(e.q)); e.q = Math.min(e.q, v.max); });
+      nuFit.A = nuFit.A.filter(e => e.q > 0 || !e.adj); nuFit.B = nuFit.B.filter(e => e.q > 0 || !e.adj);
+      nuFitRender();
+      const d = nuFitTotals().D; showToast(nuFitOk(d) ? 'Cuadrado' : 'Es lo más cerca que se puede con esos alimentos');
+    }
+    // Apunta en el registro de hoy: cada bloque tocado queda como «comido distinto» (plan menos lo quitado), y lo que voy a comer va al primero.
+    function nuFitApply() {
+      if (!nuFit.A.length) { showToast('Añade primero lo que vas a comer'); return; }
+      const iso = nuDateCur(), n = nuEnsure(), t = nuFit.t, sids = n.slots[t].filter(sid => nuFit.B.some(x => x.sid === sid));
+      const go = target => {
+        const L = nuLog(iso, true); L.t = t;
+        const touched = sids.length ? sids : [target];
+        touched.forEach(sid => {
+          const items = ((n.plan[t] || {})[sid] || []).map(e => {
+            const rm = nuFit.B.filter(x => x.sid === sid && x.t === e.t && x.id === e.id).reduce((a, x) => a + x.q, 0);
+            const q = Math.round((e.q - rm) * 100) / 100; return q > 0 ? nuSnap(Object.assign({}, e, { q })) : null;
+          }).filter(Boolean);
+          if (sid === target) nuFit.A.forEach(e => items.push(nuSnap(e)));
+          L.s[sid] = { ok: false, items };
+        });
+        saveDB(); closeModal('modal-nutri-fit'); nuRender(); showToast('Apuntado en ' + nuDateLabel(iso).toLowerCase());
+      };
+      const already = sids.some(sid => (nuLog(iso) || { s: {} }).s[sid]);
+      const ask = () => {
+        if (sids.length) { if (sids.length === 1) return go(sids[0]); customActionSheet('¿En qué bloque te lo comes?', sids.map(sid => ({ label: nuSlotName(t, sid), action: () => go(sid) }))); }
+        else customActionSheet('¿En qué bloque te lo comes?', n.slots[t].map(sid => ({ label: nuSlotName(t, sid), action: () => go(sid) })));
+      };
+      if (already) customConfirm('Algún bloque ya estaba registrado hoy y se sustituirá. ¿Seguir?', ask); else ask();
+    }
+    function nuFitRender() {
+      const n = nuEnsure(), t = nuFit.t, T = nuFitTotals(), D = T.D, ok = nuFitOk(D), has = nuFit.A.length || nuFit.B.length;
+      const sg = x => (x > 0 ? '+' : x < 0 ? '−' : '') + nuFmt(Math.abs(x));
+      const adjIc = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"></polyline><polyline points="7 9 12 4 17 9"></polyline></svg>';
+      const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="#1a0d06" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      let st;
+      if (!has) st = `<span style="color:var(--text-dim);">Añade lo que vas a comer</span>`;
+      else if (ok) st = `<span class="done-chk">${tick}</span><span style="color:var(--accent);">Cuadrado</span>`;
+      else if (Math.abs(D.kcal) > NU_FIT_TOL.kcal) st = `<span style="color:var(--red);">${D.kcal > 0 ? 'Te pasas ' + Math.round(D.kcal) : 'Te sobran ' + Math.round(-D.kcal)} kcal</span>`;
+      else st = `<span style="color:var(--yellow);">Calorías bien, macros descuadrados</span>`;
+      const cols = [['kcal', 'Kcal', NU_FIT_TOL.kcal], ['p', 'Prot.', NU_FIT_TOL.g], ['c', 'Hidr.', NU_FIT_TOL.g], ['f', 'Grasa', NU_FIT_TOL.g]];
+      let h = nuTypeSeg(t, 'nuFitSetType');
+      h += `<div class="nu-fit-score"><div style="display:flex; align-items:center; justify-content:center; gap:8px; font-weight:800; font-style:italic; text-transform:uppercase; font-size:1rem;">${st}</div>
+        <div style="display:grid; grid-template-columns:1.1fr repeat(4, 1fr); gap:2px 4px; font-size:0.74rem; text-align:right; margin-top:8px;">
+          <span></span>${cols.map(c => `<span style="color:var(--text-dim); font-size:0.66rem; font-weight:800;">${c[1]}</span>`).join('')}
+          <span style="text-align:left; color:var(--text-dim);">Como</span>${cols.map(c => `<span>${c[0] === 'kcal' ? Math.round(T.A.kcal) : nuFmt(T.A[c[0]])}</span>`).join('')}
+          <span style="text-align:left; color:var(--text-dim);">Quito</span>${cols.map(c => `<span>${c[0] === 'kcal' ? Math.round(T.B.kcal) : nuFmt(T.B[c[0]])}</span>`).join('')}
+          <span style="text-align:left; color:var(--text-dim); border-top:1px solid #ffffff14; padding-top:3px;">Diferencia</span>${cols.map(c => `<span style="border-top:1px solid #ffffff14; padding-top:3px; font-weight:800; color:${!has ? 'var(--text-dim)' : Math.abs(D[c[0]]) <= c[2] ? 'var(--text)' : D[c[0]] > 0 ? 'var(--red)' : 'var(--yellow)'};">${c[0] === 'kcal' ? sg(Math.round(D.kcal)) : sg(D[c[0]])}</span>`).join('')}
+        </div><div style="font-size:0.66rem; color:var(--text-dim); text-align:center; margin-top:6px;">Cuadrado: ±${NU_FIT_TOL.kcal} kcal y ±${NU_FIT_TOL.g} g de cada macro</div></div>`;
+      const row = (side, e, i) => { const m = nuEntryMac(e); return `<div class="nu-fit-row"><button class="nu-adj ${e.adj ? 'on' : ''}" onclick="nuFitToggleAdj('${side}',${i})" aria-label="Que la app ajuste la cantidad">${adjIc}</button><div onclick="nuFitItemMenu('${side}',${i})" style="flex:1; min-width:0; cursor:pointer;"><div style="font-size:0.88rem;">${nuEsc(nuEntryName(e))}</div>${e.sid ? `<div style="font-size:0.7rem; color:var(--text-dim);">${nuEsc(nuSlotName(t, e.sid))}</div>` : ''}</div><span style="font-size:0.75rem; color:var(--text-dim); white-space:nowrap;">${Math.round(m.kcal)} kcal</span></div>`; };
+      h += `<div class="card" style="--gc:var(--accent); background:var(--surface-1); padding:10px 12px; margin-top:12px;"><div style="display:flex; justify-content:space-between; align-items:baseline;"><span style="font-weight:800; font-style:italic; text-transform:uppercase; font-size:0.85rem;">Lo que voy a comer</span><span style="font-size:0.8rem; font-weight:bold;">${Math.round(T.A.kcal)} kcal</span></div>`
+        + nuFit.A.map((e, i) => row('A', e, i)).join('') + `<button class="btn btn-secondary btn-small" onclick="nuFitAddA()" style="margin:8px 0 0;">Añadir comida o alimento</button></div>`;
+      h += `<div class="card" style="--gc:var(--accent); background:var(--surface-1); padding:10px 12px; margin-top:10px;"><div style="display:flex; justify-content:space-between; align-items:baseline;"><span style="font-weight:800; font-style:italic; text-transform:uppercase; font-size:0.85rem;">Lo que quito del plan</span><span style="font-size:0.8rem; font-weight:bold;">${Math.round(T.B.kcal)} kcal</span></div>
+        <div style="margin-top:4px;">${n.slots[t].map(sid => `<span class="nu-chip ${nuFit.B.some(x => x.sid === sid) ? 'used' : ''}" onclick="nuFitAddSlot('${sid}')">${nuEsc(nuSlotName(t, sid))} <span style="color:var(--text-dim); font-size:0.72rem;">${Math.round(nuSlotTotal(t, sid).kcal)}</span></span>`).join('')}</div>`
+        + nuFit.B.map((e, i) => row('B', e, i)).join('') + `<button class="btn btn-secondary btn-small" onclick="nuFitAddFromPlan()" style="margin:8px 0 0;">Quitar un alimento suelto del plan</button></div>`;
+      h += `<div style="font-size:0.72rem; color:var(--text-dim); margin-top:10px;">Pulsa ${'<span class="nu-adj on" style="display:inline-flex; width:20px; height:20px; vertical-align:-5px;">' + adjIc + '</span>'} en los alimentos que la app puede cambiar de cantidad (pollo para la proteína, aceite para la grasa, arroz o pasta para los hidratos) y luego «Ajustar».</div>`;
+      h += `<div style="display:flex; gap:10px; margin-top:10px;"><button class="btn btn-secondary" onclick="nuFitSolve()" style="flex:1; margin:0;">${adjIc.replace('width="15" height="15"', 'width="16" height="16" style="vertical-align:-3px; margin-right:6px; color:var(--accent);"')}Ajustar</button><button class="btn btn-ok" onclick="nuFitApply()" style="flex:1; margin:0;">Apuntar en ${nuDateCur() === todayISO() ? 'hoy' : 'ese día'}</button></div>`;
       document.getElementById('nu-fit-body').innerHTML = h;
     }
 
@@ -12584,10 +12786,10 @@ function openEditHistorySetModal(type, idx) {
       // Nutrición (plan del día)
       let nuHtml = '<div class="lbl">Nutrición</div>';
       try {
-        const n = nuEnsure(), t = nuDayType(), g = n.goals[t] || {}, tot = nuDayTotals(t);
+        const n = nuEnsure(), v = nuDayView(todayISO()), t = v.t, g = n.goals[t] || {}, tot = v.any ? v.eaten : nuDayTotals(t);
         const p = g.kcal > 0 ? tot.kcal / g.kcal : 0;
         nuHtml += '<div style="margin:10px 0 6px;">' + bRing(p, 76, 8, '<div class="it" style="font-size:1.05rem;">' + bNum(tot.kcal) + '</div><div style="font-size:0.55rem; color:var(--text-dim); font-weight:800;">KCAL</div>') + '</div>'
-          + '<div style="font-size:0.72rem; color:var(--text-dim); text-align:center;">' + (g.kcal > 0 ? 'de ' + bNum(g.kcal) + ' · ' : '') + (t === 'train' ? 'día de entreno' : 'día de descanso') + '</div>';
+          + '<div style="font-size:0.72rem; color:var(--text-dim); text-align:center;">' + (g.kcal > 0 ? 'de ' + bNum(g.kcal) + ' · ' : '') + (v.any ? 'comido' : 'plan') + '</div>';
       } catch (e) { nuHtml += '<div style="color:var(--text-dim); font-size:0.8rem; margin-top:10px;">Sin plan todavía</div>'; }
       // Pasos (hoy)
       let stHtml = '<div class="lbl">Pasos</div>';
@@ -12648,7 +12850,7 @@ function openEditHistorySetModal(type, idx) {
         if (m) { const n = ALL_MEASURE_FIELDS.filter(f => m[f.key] != null && m[f.key] !== '').length; if (n) rows.push(row('ruler', 'Medidas', n + (n === 1 ? ' medida' : ' medidas'), "navGo('prog')")); }
         const ph = (db.photos || []).filter(p => p.date === iso).length;
         if (ph) rows.push(row('cam', 'Fotos de progreso', ph + (ph === 1 ? ' foto' : ' fotos'), "navGo('prog')"));
-        if (iso === todayISO()) { try { const t = nuDayType(), tot = nuDayTotals(t); if (tot.kcal > 0) rows.push(row('food', 'Comida (plan)', bNum(tot.kcal) + ' kcal', "navGo('nutri')")); } catch (e) {} }
+        try { const v = nuDayView(iso); if (v.any) rows.push(row('food', 'Comida', bNum(v.eaten.kcal) + ' kcal' + (v.done < v.total ? ' (' + v.done + '/' + v.total + ')' : ''), "nuOpenDate('" + iso + "')")); else if (iso === todayISO()) { const tot = nuDayTotals(v.t); if (tot.kcal > 0) rows.push(row('food', 'Comida (plan)', bNum(tot.kcal) + ' kcal', "navGo('nutri')")); } } catch (e) {}
         if (rows.length) { const d = document.createElement('div'); d.style.marginTop = '10px'; d.innerHTML = rows.join(''); dayCard.appendChild(d); }
       };
     })();
