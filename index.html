@@ -1983,7 +1983,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 30</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 31</p>
     </div>
   </div>
 
@@ -5942,7 +5942,7 @@
       const id = 'gl' + Math.random().toString(36).slice(2, 7), body = 'M14 10 L50 10 L46.5 68 Q46 74 40 74 L24 74 Q18 74 17.5 68 Z';
       return `<svg class="nu-glass" data-f="${f.toFixed(3)}" data-from="${from.toFixed(3)}" data-id="${id}" width="${W}" height="${H}" viewBox="8 6 48 70" style="flex:none; overflow:visible;"><defs>
             <clipPath id="${id}c"><path d="${body}"/></clipPath>
-            <linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#3f8cff"/></linearGradient>
+            <linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient>
             <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
             <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs>
             <path d="${body}" fill="#ffffff08"/><g clip-path="url(#${id}c)"><g class="gl-liq"></g></g>
@@ -6049,13 +6049,24 @@
       if (!svg) return;
       const target = +svg.dataset.f || 0, from = +svg.dataset.from || 0, t0 = performance.now(), liq = svg.querySelector('.gl-liq');
       const bubbles = Array.from({ length: 6 }, (_, i) => ({ x: 22 + ((i * 37) % 22), s: 4 + (i * 7 % 7), r: 0.6 + (i % 3) * 0.4, o: i * 11 }));
-      if (!lqOriBound && 'DeviceOrientationEvent' in window) {
+      if (!lqOriBound) {
         lqOriBound = true;
-        window.addEventListener('deviceorientation', e => {
-          if (e.gamma == null) return;
+        // Solo el giro a izquierda/derecha (en el plano de la pantalla), sacado de la gravedad:
+        // inclinar hacia delante o hacia atrás no cambia el ángulo. Con el móvil plano no se mueve.
+        let gotMotion = false;
+        window.addEventListener('devicemotion', e => {
+          const a = e.accelerationIncludingGravity; if (!a || a.x == null || a.y == null) return;
+          gotMotion = true;
           const ang = (screen.orientation && screen.orientation.angle) || 0;
-          const g = ang === 90 ? -e.beta : ang === 270 ? e.beta : e.gamma;
-          lqTiltTarget = Math.max(-50, Math.min(50, g || 0));
+          let x = a.x, y = a.y;
+          if (ang === 90) { const t = x; x = -y; y = t; } else if (ang === 270) { const t = x; x = y; y = -t; }
+          const m = Math.hypot(x, y);
+          lqTiltTarget = m < 3 ? lqTiltTarget * 0.9 : Math.max(-60, Math.min(60, Math.atan2(-x, y) * 180 / Math.PI * (m < 5 ? (m - 3) / 2 : 1)));
+        });
+        // Respaldo si el móvil no da la gravedad
+        window.addEventListener('deviceorientation', e => {
+          if (gotMotion || e.gamma == null) return;
+          lqTiltTarget = Math.max(-50, Math.min(50, e.gamma || 0));
         });
       }
       const my = ++lqLoop, top = 10, bot = 74;
@@ -6072,7 +6083,7 @@
           let b = '';
           bubbles.forEach(q => { const cy = bot - ((T * q.s + q.o) % (bot - y + 4)); if (cy > y + 2) b += '<circle cx="' + q.x + '" cy="' + cy.toFixed(1) + '" r="' + q.r + '" fill="#fff" opacity=".45"/>'; });
           liq.setAttribute('transform', 'rotate(' + (-lqTilt).toFixed(2) + ' 32 ' + y.toFixed(1) + ')');
-          liq.innerHTML = '<path d="' + wv(-T * 2.2 + 1.3, amp * 0.8) + '" fill="#5aa9ff55"/><path d="' + wv(T * 2.8, amp) + '" fill="url(#' + svg.dataset.id + 'l)" stroke="#d6ecff" stroke-opacity=".8" stroke-width="1"/>' + b;
+          liq.innerHTML = '<path d="' + wv(-T * 2.2 + 1.3, amp * 0.8) + '" fill="#ff8a5b55"/><path d="' + wv(T * 2.8, amp) + '" fill="url(#' + svg.dataset.id + 'l)" stroke="#ffd2b0" stroke-opacity=".8" stroke-width="1"/>' + b;
         } else liq.innerHTML = '';
         requestAnimationFrame(frame);
       };
