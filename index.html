@@ -724,6 +724,22 @@
     input[type="range"].fx-range { width: 100%; accent-color: var(--accent); margin-top: 10px; }
     /* ===== Ajustes de estética v2: mismo cristal y brillo en todos los bloques ===== */
     :root { --cold: var(--red); }
+    :root { --fg-fruta:#ff6b6b; --fg-verdura:#5fd38d; --fg-hortaliza:#ff9f43; --fg-carne_roja:#e05561; --fg-carne_blanca:#f3c9a0; --fg-pescado:#5aa9ff; --fg-huevo:#ffd166; --fg-lacteo:#dfe8ff; --fg-cereal:#e0b36a; --fg-legumbre:#b08968; --fg-fruto_seco:#c98b55; --fg-grasa:#d4e157; --fg-suplemento:#a593ff; --fg-dulce:#f15bb5; --fg-bebida:#2ec4b6; --fg-salsa:#ff8a5b; --fg-otro:#7d8aa3; }
+    #nu-fgroup, #nu-pick-group, #nu-f-group { padding:12px 10px; border:1px solid #ffffff1a; color:var(--text); font-size:0.9rem; height:auto; appearance:auto; }
+    #nu-fgroup option, #nu-pick-group option, #nu-f-group option { background:#0b1322; color:var(--text); }
+    .nu-grp-h { display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px solid var(--card-border); cursor:pointer; }
+    .nu-grp-ic { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:color-mix(in srgb, var(--gcol) 18%, transparent); color:var(--gcol); }
+    .nu-grp-h .chev { margin-left:auto; color:var(--text-dim); transition:transform .2s; }
+    .nu-grp-h.open .chev { transform:rotate(90deg); }
+    .nu-frow { padding:9px 4px 9px 14px; border-bottom:1px solid var(--card-border); cursor:pointer; }
+    .nu-frow-t { display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:0.92rem; }
+    .nu-frow-t .nm { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .nu-frow-t .br { flex-shrink:0; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:0.76rem; color:var(--text-dim); text-align:right; }
+    .nu-info-r { display:flex; justify-content:space-between; padding:8px 2px; border-bottom:1px solid var(--card-border); font-size:0.92rem; }
+    .nu-info-r.sub { padding-left:16px; font-size:0.82rem; color:var(--text-dim); }
+    #nu-crop-in { position:relative; display:inline-block; overflow:hidden; border-radius:10px; touch-action:none; user-select:none; -webkit-user-select:none; }
+    #nu-crop-box { position:absolute; border:2px solid var(--accent); box-shadow:0 0 0 9999px rgba(0,0,0,.6); touch-action:none; }
+    #nu-crop-box .h { position:absolute; width:26px; height:26px; border-radius:50%; background:var(--accent); border:3px solid #1a0d06; touch-action:none; }
     [style*="background:var(--surface-1)"], [style*="background: var(--surface-1)"],
     [style*="background:var(--card-bg)"], [style*="background: var(--card-bg)"], [style*="background-color:var(--card-bg)"], [style*="background-color: var(--card-bg)"],
     .chart-tab-btn:not(.active), .view-switch-btn, .comp-box, .modal-box .card {
@@ -2144,7 +2160,7 @@
       <div id="nu-tab-dia" style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;"></div>
       <div id="nu-tab-com" class="hidden" style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;"></div>
       <div id="nu-tab-ali" class="hidden" style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;">
-        <input type="text" id="nu-fsearch" placeholder="Buscar alimento…" oninput="nuRenderFoodList()" autocomplete="off">
+        <div style="display:flex; gap:8px;"><input type="text" id="nu-fsearch" placeholder="Buscar alimento…" oninput="nuRenderFoodList()" autocomplete="off" style="flex:3; min-width:0; margin:0;"><select id="nu-fgroup" onchange="nuRenderFoodList()" style="flex:2; min-width:0; margin:0;"></select></div>
         <div style="display:flex; gap:8px; margin-top:8px;"><button class="btn btn-secondary" onclick="nuFoodEditOpen(null)" style="margin:0;">Nuevo alimento</button><button class="btn btn-secondary" onclick="nuOffOpen()" style="margin:0;">Buscar / escanear</button></div>
         <div id="nu-flist" style="margin-top:8px;"></div>
       </div>
@@ -2166,6 +2182,10 @@
       <h2 id="nu-food-title">Alimento</h2>
       <label>Nombre</label>
       <input type="text" id="nu-f-name" placeholder="Ej: Pechuga de pollo" autocomplete="off">
+      <label>Marca (opcional)</label>
+      <input type="text" id="nu-f-brand" placeholder="Ej: Hacendado" autocomplete="off">
+      <label>Grupo</label>
+      <select id="nu-f-group" style="width:100%; margin:0;"></select>
       <div style="font-size:0.8rem; color:var(--text-dim); margin-top:12px;">Valores por cada 100 g</div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div><label>Proteínas (g)</label><input type="number" id="nu-f-p" inputmode="decimal" step="any" min="0" oninput="nuFoodHint()"></div>
@@ -2175,9 +2195,41 @@
       </div>
       <div id="nu-f-hint" style="font-size:0.78rem; color:var(--text-dim); margin-top:8px;"></div>
       <button class="btn btn-secondary btn-small" onclick="nuFoodCalcKcal()" style="margin-top:6px;">Calcular kcal con los macros</button>
+      <div style="font-size:0.8rem; color:var(--text-dim); margin-top:14px;">Detalle (opcional, no cuenta en las kcal)</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div><label>Grasas saturadas (g)</label><input type="number" id="nu-f-sat" inputmode="decimal" step="any" min="0"></div>
+        <div><label>Azúcares (g)</label><input type="number" id="nu-f-sug" inputmode="decimal" step="any" min="0"></div>
+        <div><label>Fibra (g)</label><input type="number" id="nu-f-fib" inputmode="decimal" step="any" min="0"></div>
+        <div><label>Sal (g)</label><input type="number" id="nu-f-salt" inputmode="decimal" step="any" min="0"></div>
+      </div>
       <div style="display:flex; gap:10px; margin-top:12px;">
         <button class="btn btn-danger" id="nu-f-del" onclick="nuFoodDelete()" style="flex:1; margin-top:0;">Eliminar</button>
         <button class="btn btn-ok" onclick="nuFoodSave()" style="flex:2; margin-top:0;">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-nutri-finfo" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-nutri-finfo')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <div id="nu-fi-body"></div>
+      <button class="btn btn-ok" onclick="nuFoodInfoEdit()" style="margin-top:14px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:6px;"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>Editar</button>
+    </div>
+  </div>
+
+  <div id="modal-nutri-crop" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Cerrar" onclick="closeModal('modal-nutri-crop')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      <h2>Recortar</h2>
+      <div style="font-size:0.78rem; color:var(--text-dim);">Arrastra las esquinas para dejar solo la tabla nutricional (y el nombre, si quieres que lo lea).</div>
+      <div style="display:flex; justify-content:center; margin-top:10px;">
+        <div id="nu-crop-in"><img id="nu-crop-img" alt="" style="display:block; max-width:100%; max-height:52vh;" draggable="false">
+          <div id="nu-crop-box"><div class="h" data-c="tl" style="left:-14px; top:-14px;"></div><div class="h" data-c="tr" style="right:-14px; top:-14px;"></div><div class="h" data-c="bl" style="left:-14px; bottom:-14px;"></div><div class="h" data-c="br" style="right:-14px; bottom:-14px;"></div></div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn btn-secondary" onclick="nuCropReset()" style="flex:1; margin-top:0;">Toda</button>
+        <button class="btn btn-ok" onclick="nuCropGo()" style="flex:2; margin-top:0;">Leer tabla</button>
       </div>
     </div>
   </div>
@@ -2207,7 +2259,7 @@
         <button class="chart-tab-btn active" id="btn-nupick-m" onclick="nuPickTab('m')">Comidas base</button>
         <button class="chart-tab-btn" id="btn-nupick-f" onclick="nuPickTab('f')">Alimentos</button>
       </div>
-      <input type="text" id="nu-pick-search" placeholder="Buscar…" oninput="nuPickRender()" autocomplete="off">
+      <div style="display:flex; gap:8px;"><input type="text" id="nu-pick-search" placeholder="Buscar…" oninput="nuPickRender()" autocomplete="off" style="flex:3; min-width:0; margin:0;"><select id="nu-pick-group" onchange="nuPickRender()" style="flex:2; min-width:0; margin:0;"></select></div>
       <div id="nu-pick-list" style="flex:1; overflow-y:auto; min-height:0; margin-top:8px;"></div>
       <div id="nu-pick-new" style="display:flex; gap:8px; margin-top:8px; flex-shrink:0;"><button class="btn btn-secondary" onclick="nuPickNewFood()" style="margin:0;">Nuevo alimento</button><button class="btn btn-secondary" onclick="nuOffOpen()" style="margin:0;">Buscar / escanear</button></div>
     </div>
@@ -2222,18 +2274,14 @@
         <input type="text" id="nu-off-q" placeholder="Nombre o marca…" autocomplete="off" onkeydown="if(event.key==='Enter')nuOffSearch()" style="margin-top:0;">
         <button class="btn btn-small" id="nu-off-go" onclick="nuOffSearch()" style="margin:0; width:auto; padding:0 16px;">Buscar</button>
       </div>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <input type="text" id="nu-off-bc" inputmode="numeric" placeholder="Código de barras" autocomplete="off" style="margin-top:0;">
-        <button class="btn btn-secondary btn-small" onclick="nuOffBarcode(document.getElementById('nu-off-bc').value)" style="margin:0; width:auto; padding:0 16px;">Buscar</button>
-      </div>
-      <button class="btn btn-secondary" onclick="nuScanStart()" style="margin-top:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:6px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>Escanear con la cámara</button>
-      <div style="font-size:0.75rem; color:var(--text-dim); margin-top:12px;">O lee la tabla nutricional con IA (por 100 g):</div>
+      <div style="font-size:0.82rem; color:var(--text-dim); margin-top:14px;">Leer tabla nutricional</div>
       <div style="display:flex; gap:8px; margin-top:6px;">
         <button class="btn btn-secondary" onclick="document.getElementById('nu-lbl-cam').click()" style="margin:0; flex:1; min-width:0; padding-left:8px; padding-right:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:6px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>Foto</button>
         <button class="btn btn-secondary" onclick="document.getElementById('nu-lbl-gal').click()" style="margin:0; flex:1; min-width:0; padding-left:8px; padding-right:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:6px;"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>Galería</button>
       </div>
       <input type="file" id="nu-lbl-cam" accept="image/*" capture="environment" class="hidden" onchange="nuLabelPick(this)">
       <input type="file" id="nu-lbl-gal" accept="image/*" class="hidden" onchange="nuLabelPick(this)">
+      <button class="btn btn-secondary" onclick="nuScanStart()" style="margin-top:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:6px;"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="8" x2="7" y2="16"></line><line x1="10" y1="8" x2="10" y2="16"></line><line x1="13" y1="8" x2="13" y2="16"></line><line x1="17" y1="8" x2="17" y2="16"></line></svg>Escanear código de barras</button>
       <div id="nu-scan-box" class="hidden" style="margin-top:8px;"><video id="nu-scan-video" playsinline muted style="width:100%; border-radius:10px; background:#000; max-height:220px; object-fit:cover;"></video><div style="font-size:0.75rem; color:var(--text-dim); text-align:center; margin-top:4px;">Enfoca el código de barras del producto</div></div>
       <div id="nu-off-status" style="font-size:0.8rem; color:var(--text-dim); text-align:center; margin-top:8px;"></div>
       <div id="nu-off-list" style="flex:1; overflow-y:auto; min-height:0; margin-top:4px;"></div>
@@ -5844,12 +5892,81 @@
       customConfirm('¿Eliminar el tipo de día «' + nuTypeName(id) + '»?', () => { const n = nuEnsure(); n.dayTypes = n.dayTypes.filter(d => d.id !== id); if (nuMode === id) nuMode = 'auto'; if (nuGoalT === id) nuGoalT = 'train'; saveDB(); nuRenderGoals(); nuRender(); });
     }
 
+    // ---------- Grupos de alimentos (f.grp) ----------
+    const NU_GROUPS = [
+      ['fruta', 'Frutas', '<path d="M12 7c-3-2-7 0-7 5s3 9 5 9c1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 5-4 5-9s-4-7-7-5z"/><path d="M12 7c0-2 1-4 3-4"/>'],
+      ['verdura', 'Verduras', '<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19l9-9"/>'],
+      ['hortaliza', 'Hortalizas', '<path d="M3 21l11-11a3 3 0 0 1 4 4L7 21z"/><path d="M17 7l3-3M17 7l1-4M17 7l4-1"/>'],
+      ['carne_roja', 'Carnes rojas', '<path d="M5 14c-2-4 1-9 6-9s9 3 9 7-4 8-9 8c-3 0-5-2-6-6z"/><circle cx="12" cy="11" r="2"/>'],
+      ['carne_blanca', 'Carnes blancas', '<path d="M14 3a6 6 0 0 1 6 6c0 4-4 6-8 6-1 0-2 1-3 2l-1 2a2 2 0 1 1-3-1 2 2 0 1 1-1-3l2-1c1-1 2-2 2-3 0-4 2-8 6-8z"/>'],
+      ['pescado', 'Pescado y marisco', '<path d="M2 12c3-5 9-6 14-3l5-3v12l-5-3c-5 3-11 2-14-3z"/><circle cx="7" cy="11" r=".8"/>'],
+      ['huevo', 'Huevos', '<path d="M12 3c-4 0-7 7-7 11a7 7 0 0 0 14 0c0-4-3-11-7-11z"/>'],
+      ['lacteo', 'Lácteos', '<path d="M9 2h6M10 2v4L7 10v12h10V10l-3-4V2"/><path d="M7 14h10"/>'],
+      ['cereal', 'Cereales y pan', '<path d="M12 22V8"/><path d="M12 8c-3 0-4-3-4-5 3 0 4 2 4 5zM12 8c3 0 4-3 4-5-3 0-4 2-4 5zM12 14c-3 0-4-3-4-5 3 0 4 2 4 5zM12 14c3 0 4-3 4-5-3 0-4 2-4 5z"/>'],
+      ['legumbre', 'Legumbres', '<path d="M8 4c4-2 9 1 9 6 0 3-3 3-4 6s-3 5-6 4-4-5-3-9 1-6 4-7z"/>'],
+      ['fruto_seco', 'Frutos secos', '<path d="M12 3c4 3 6 7 6 11a6 6 0 0 1-12 0c0-4 2-8 6-11z"/><path d="M12 8v9"/>'],
+      ['grasa', 'Aceites y grasas', '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>'],
+      ['suplemento', 'Suplementos', '<path d="M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>'],
+      ['dulce', 'Dulces y snacks', '<circle cx="12" cy="12" r="4"/><path d="M8.5 10L4 7v10l4.5-3M15.5 10L20 7v10l-4.5-3"/>'],
+      ['bebida', 'Bebidas', '<path d="M6 8h12l-1.5 13h-9z"/><path d="M10 8l1-5h3"/>'],
+      ['salsa', 'Salsas y condimentos', '<path d="M9 3h6v3l2 3v12H7V9l2-3z"/><path d="M7 13h10"/>'],
+      ['otro', 'Otros', '<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>']
+    ];
+    const NU_GRP_IDS = NU_GROUPS.map(g => g[0]);
+    const NU_GRP_KW = [
+      ['suplemento', 'proteina en polvo|whey|isolate|creatina|batido proteic|suplement|caseina|bcaa'],
+      ['fruto_seco', 'almendra|nuez|nueces|anacardo|avellana|pistacho|cacahuete|pipas|semilla|crema de cacahuete|mantequilla de cacahuete|chia|lino'],
+      ['dulce', 'chocolate|galleta|bollo|magdalena|donut|caramelo|chuche|helado|tarta|bizcocho|patatas fritas|snack|barrita|azucar|miel|mermelada|nocilla|nutella|crema de cacao|cacao|turron|croissant|palmera'],
+      ['grasa', 'aceite|mantequilla|margarina|manteca'],
+      ['huevo', 'huevo|clara'],
+      ['lacteo', 'leche|yogur|queso|kefir|nata|requeson|cuajada|skyr|batido'],
+      ['pescado', 'atun|salmon|merluza|bacalao|sardina|caballa|gamba|langostino|pescado|dorada|lubina|mejillon|calamar|pulpo|marisco|anchoa|boqueron|surimi|trucha|emperador|rape'],
+      ['carne_blanca', 'pollo|pavo|conejo|pechuga|contramuslo|muslo'],
+      ['carne_roja', 'ternera|vaca|buey|cerdo|cordero|lomo|jamon|chorizo|salchich|hamburgues|carne|bistec|solomillo|costilla|bacon|beicon|embutido|fuet|salchichon|chuleta'],
+      ['legumbre', 'lenteja|garbanzo|alubia|judia blanca|frijol|soja|edamame|guisante|habas|hummus|tofu'],
+      ['cereal', 'arroz|pasta|macarron|espagueti|pan|avena|cereal|harina|trigo|maiz|quinoa|cuscus|tortita|tostada|biscote|copos|centeno|wrap|tortilla de trigo|noodle|fideo'],
+      ['fruta', 'manzana|platano|banana|naranja|mandarina|fresa|pera|uva|kiwi|melon|sandia|pina|mango|melocoton|cereza|arandano|frambuesa|ciruela|aguacate|limon|higo|datil|fruta|papaya|granada|albaricoque|nectarina'],
+      ['verdura', 'lechuga|espinaca|brocoli|coliflor|acelga|col|kale|rucula|canonigo|judia verde|esparrago|alcachofa|apio|puerro|verdura|ensalada|repollo|berza|endibia'],
+      ['hortaliza', 'tomate|zanahoria|pepino|pimiento|cebolla|ajo|calabacin|berenjena|patata|boniato|calabaza|remolacha|champinon|seta|nabo|rabano|hortaliza'],
+      ['bebida', 'zumo|refresco|cerveza|vino|cola|bebida|agua|cafe|te |isotonic|infusion'],
+      ['salsa', 'salsa|ketchup|mayonesa|mostaza|vinagre|sal |especia|pimienta|oregano|caldo|tomate frito|alioli|pesto']
+    ];
+    function nuGroupGuess(name) {
+      const t = ' ' + nuNorm(name || '') + ' ';
+      for (const [g, kw] of NU_GRP_KW) if (new RegExp('\\s(' + kw + ')').test(t)) return g;
+      return 'otro';
+    }
+    function nuGrp(id) { return NU_GROUPS.find(g => g[0] === id) || NU_GROUPS[NU_GROUPS.length - 1]; }
+    function nuFoodGrp(f) { return NU_GRP_IDS.includes(f.grp) ? f.grp : nuGroupGuess(f.name); }
+    function nuGrpIcon(id, sz) { const g = nuGrp(id); return `<span class="nu-grp-ic" style="--gcol:var(--fg-${g[0]}); ${sz ? 'width:' + sz + 'px; height:' + sz + 'px;' : ''}"><svg width="${sz ? Math.round(sz * .55) : 17}" height="${sz ? Math.round(sz * .55) : 17}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${g[2]}</svg></span>`; }
+    function nuGrpOptions(sel, withAll) {
+      const el = document.getElementById(sel); if (!el) return; const v = el.value;
+      el.innerHTML = (withAll ? '<option value="">Todos</option>' : '') + NU_GROUPS.map(g => `<option value="${g[0]}">${g[1]}</option>`).join('');
+      if (v) el.value = v;
+    }
+    const nuGrpOpen = {};
+    function nuGrpToggle(key) { nuGrpOpen[key] = !nuGrpOpen[key]; const h = document.getElementById('nugh-' + key), b = document.getElementById('nugb-' + key); if (h) h.classList.toggle('open', nuGrpOpen[key]); if (b) b.classList.toggle('hidden', !nuGrpOpen[key]); }
+    function nuFoodRowHTML(f, click) {
+      return `<div class="nu-frow" onclick="${click}"><div class="nu-frow-t"><span class="nm">${nuEsc(f.name)}</span>${f.brand ? `<span class="br">${nuEsc(f.brand)}</span>` : ''}</div><div style="font-size:0.73rem; color:var(--text-dim);">por 100 g: ${nuFoodLine(f)}</div></div>`;
+    }
+    // Lista agrupada en desplegables. ctx distingue la lista de Alimentos ('a') y el selector ('p').
+    function nuFoodGroupedHTML(list, ctx, clickFn, forceOpen) {
+      const by = {}; list.forEach(f => { const g = nuFoodGrp(f); (by[g] = by[g] || []).push(f); });
+      return NU_GROUPS.filter(g => by[g[0]]).map(g => {
+        const key = ctx + '-' + g[0], open = forceOpen || !!nuGrpOpen[key];
+        return `<div id="nugh-${key}" class="nu-grp-h${open ? ' open' : ''}" onclick="nuGrpToggle('${key}')">${nuGrpIcon(g[0])}<span style="font-size:0.95rem;">${g[1]}</span><span style="font-size:0.75rem; color:var(--text-dim);">${by[g[0]].length}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></div>`
+          + `<div id="nugb-${key}" class="${open ? '' : 'hidden'}">${by[g[0]].map(f => nuFoodRowHTML(f, clickFn(f))).join('')}</div>`;
+      }).join('');
+    }
+    function nuFoodMatch(f, q, g) { return (!q || nuNorm(f.name + ' ' + (f.brand || '')).includes(q)) && (!g || nuFoodGrp(f) === g); }
+
     // ---------- Alimentos ----------
     function nuFoodLine(f) { return Math.round(f.kcal) + ' kcal · P ' + nuFmt(f.p) + ' · H ' + nuFmt(f.c) + ' · G ' + nuFmt(f.f); }
     function nuRenderFoodList() {
-      const n = nuEnsure(), q = nuNorm((document.getElementById('nu-fsearch') || {}).value || '');
-      const list = n.foods.filter(f => !q || nuNorm(f.name).includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
-      document.getElementById('nu-flist').innerHTML = list.length ? list.map(f => `<div onclick="nuFoodEditOpen('${f.id}')" style="padding:10px 4px; border-bottom:1px solid var(--card-border); cursor:pointer;"><div style="font-size:0.92rem;">${nuEsc(f.name)}</div><div style="font-size:0.73rem; color:var(--text-dim);">por 100 g: ${nuFoodLine(f)}</div></div>`).join('')
+      nuGrpOptions('nu-fgroup', true);
+      const n = nuEnsure(), q = nuNorm((document.getElementById('nu-fsearch') || {}).value || ''), g = (document.getElementById('nu-fgroup') || {}).value || '';
+      const list = n.foods.filter(f => nuFoodMatch(f, q, g)).sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+      document.getElementById('nu-flist').innerHTML = list.length ? nuFoodGroupedHTML(list, 'a', f => `nuFoodInfo('${f.id}')`, !!(q || g))
         : `<div style="font-size:0.85rem; color:var(--text-dim); text-align:center; padding:16px 6px;">${n.foods.length ? 'Ningún alimento coincide.' : 'Aún no tienes alimentos. Crea el primero con «Nuevo alimento».'}</div>`;
     }
     function nuFoodEditOpen(id, after) {
@@ -5858,6 +5975,9 @@
       if (!f && nuPrefill) f = nuPrefill; nuFoodNew = !id && !!nuPrefill ? nuPrefill : null; nuPrefill = null;
       document.getElementById('nu-food-title').textContent = f ? 'Editar alimento' : 'Nuevo alimento';
       document.getElementById('nu-f-name').value = f ? f.name : '';
+      document.getElementById('nu-f-brand').value = f && f.brand ? f.brand : '';
+      nuGrpOptions('nu-f-group', false); document.getElementById('nu-f-group').value = f ? (NU_GRP_IDS.includes(f.grp) ? f.grp : nuGroupGuess(f.name)) : 'otro';
+      ['sat', 'sug', 'fib', 'salt'].forEach(k => { document.getElementById('nu-f-' + k).value = f && f[k] != null ? f[k] : ''; });
       document.getElementById('nu-f-kcal').value = f ? f.kcal : '';
       document.getElementById('nu-f-p').value = f ? f.p : '';
       document.getElementById('nu-f-c').value = f ? f.c : '';
@@ -5865,6 +5985,22 @@
       document.getElementById('nu-f-del').classList.toggle('hidden', !id);
       openModal('modal-nutri-food'); nuFoodHint();
     }
+    let nuFoodInfoId = null;
+    function nuFoodInfo(id) {
+      const f = nuFood(id); if (!f) return; nuFoodInfoId = id; const g = nuGrp(nuFoodGrp(f));
+      const r = (l, v, u, sub, d2) => `<div class="nu-info-r${sub ? ' sub' : ''}"><span>${l}</span><span>${v == null ? '—' : (d2 ? String(Math.round(v * 100) / 100).replace('.', ',') : nuFmt(v)) + ' ' + u}</span></div>`;
+      const src = { ia: 'Leído con IA de una foto', bc: 'Código de barras (Open Food Facts)', off: 'Open Food Facts' }[f.src || (f.bc ? 'bc' : '')] || '';
+      document.getElementById('nu-fi-body').innerHTML =
+        `<div style="display:flex; align-items:center; gap:12px; padding-right:38px;">${nuGrpIcon(g[0], 42)}<div style="min-width:0;"><h2 style="margin:0; padding:0;">${nuEsc(f.name)}</h2><div style="font-size:0.8rem; color:var(--text-dim); margin-top:2px;">${f.brand ? nuEsc(f.brand) + ' · ' : ''}${g[1]}</div></div></div>`
+        + `<div style="font-size:0.78rem; color:var(--text-dim); margin-top:14px;">Por cada 100 g</div>`
+        + `<div class="nu-info-r" style="font-weight:700;"><span>Calorías</span><span>${Math.round(f.kcal)} kcal</span></div>`
+        + r('Grasas', f.f, 'g') + r('de las cuales saturadas', f.sat, 'g', 1)
+        + r('Hidratos de carbono', f.c, 'g') + r('de los cuales azúcares', f.sug, 'g', 1)
+        + r('Fibra', f.fib, 'g') + r('Proteínas', f.p, 'g') + r('Sal', f.salt, 'g', 0, 1)
+        + (src ? `<div style="font-size:0.72rem; color:var(--text-dim); margin-top:10px;">Origen: ${src}${f.bc ? ' · ' + nuEsc(f.bc) : ''}</div>` : '');
+      openModal('modal-nutri-finfo');
+    }
+    function nuFoodInfoEdit() { const id = nuFoodInfoId; closeModal('modal-nutri-finfo'); setTimeout(() => nuFoodEditOpen(id), 60); }
     function nuFoodHint() {
       const k = nuNum(document.getElementById('nu-f-p').value) * 4 + nuNum(document.getElementById('nu-f-c').value) * 4 + nuNum(document.getElementById('nu-f-f').value) * 9;
       document.getElementById('nu-f-hint').textContent = k > 0 ? 'Según los macros: ' + Math.round(k) + ' kcal por 100 g.' : '';
@@ -5880,8 +6016,14 @@
       let kcal = document.getElementById('nu-f-kcal').value === '' ? Math.round((p * 4 + c * 4 + f * 9) * 10) / 10 : nuNum(document.getElementById('nu-f-kcal').value);
       if (p > 100 || c > 100 || f > 100 || p + c + f > 100.5) { customAlert('Los macros por 100 g no pueden sumar más de 100 g. Revisa los números.'); return; }
       if (kcal > 900) { customAlert('Más de 900 kcal por 100 g no es posible. Revisa los números.'); return; }
+      const brand = document.getElementById('nu-f-brand').value.trim(), grp = document.getElementById('nu-f-group').value || 'otro';
+      const ext = {}; ['sat', 'sug', 'fib', 'salt'].forEach(k => { const v = document.getElementById('nu-f-' + k).value; ext[k] = v === '' ? null : Math.round(nuNum(v) * (k === 'salt' ? 100 : 10)) / (k === 'salt' ? 100 : 10); });
+      if (ext.sat != null && ext.sat > f + 0.05) { customAlert('Las grasas saturadas no pueden ser más que las grasas totales.'); return; }
+      if (ext.sug != null && ext.sug > c + 0.05) { customAlert('Los azúcares no pueden ser más que los hidratos.'); return; }
       const n = nuEnsure(); let item = nuEnsure().foods.find(x => x.id === nuFoodEditId);
-      if (item) Object.assign(item, { name, kcal, p, c, f }); else { item = { id: nuId(), name, kcal, p, c, f }; if (nuFoodNew && nuFoodNew.bc) item.bc = nuFoodNew.bc; n.foods.push(item); }
+      if (item) Object.assign(item, { name, kcal, p, c, f }); else { item = { id: nuId(), name, kcal, p, c, f }; if (nuFoodNew && nuFoodNew.bc) item.bc = nuFoodNew.bc; if (nuFoodNew && nuFoodNew.src) item.src = nuFoodNew.src; n.foods.push(item); }
+      item.grp = grp; if (brand) item.brand = brand; else delete item.brand;
+      Object.keys(ext).forEach(k => { if (ext[k] == null) delete item[k]; else item[k] = ext[k]; });
       saveDB(); closeModal('modal-nutri-food');
       const cb = nuFoodAfter; nuFoodAfter = null; nuRender(); if (nuPick) nuPickRender();
       if (cb) cb(item);
@@ -5960,7 +6102,9 @@
     }
     function nuPickTab(t) { nuPick.tab = t; nuPickRender(); }
     function nuPickRender() {
-      if (!nuPick) return; const n = nuEnsure(), q = nuNorm(document.getElementById('nu-pick-search').value);
+      if (!nuPick) return; nuGrpOptions('nu-pick-group', true);
+      const n = nuEnsure(), q = nuNorm(document.getElementById('nu-pick-search').value), gsel = document.getElementById('nu-pick-group');
+      gsel.classList.toggle('hidden', nuPick.tab !== 'f'); const g = nuPick.tab === 'f' ? gsel.value : '';
       document.getElementById('btn-nupick-m').classList.toggle('active', nuPick.tab === 'm');
       document.getElementById('btn-nupick-f').classList.toggle('active', nuPick.tab === 'f');
       document.getElementById('nu-pick-new').classList.toggle('hidden', nuPick.tab !== 'f');
@@ -5971,8 +6115,8 @@
         h = l.map(m => { const x = nuMealMac(m); return `<div onclick="nuPickChoose('m','${m.id}')" style="padding:10px 4px; border-bottom:1px solid var(--card-border); cursor:pointer;"><div style="font-size:0.92rem;">${nuEsc(m.name)}</div><div style="font-size:0.73rem; color:var(--text-dim);">${Math.round(x.kcal)} kcal · P ${nuFmt(x.p)} · H ${nuFmt(x.c)} · G ${nuFmt(x.f)}</div></div>`; }).join('');
         if (!l.length) h = `<div style="font-size:0.85rem; color:var(--text-dim); text-align:center; padding:16px 6px;">${n.meals.length ? 'Ninguna coincide.' : 'Aún no tienes comidas base. Créalas en la pestaña «Comidas».'}</div>`;
       } else {
-        const l = n.foods.filter(f => !q || nuNorm(f.name).includes(q)).sort(cmp);
-        h = l.map(f => `<div onclick="nuPickChoose('f','${f.id}')" style="padding:10px 4px; border-bottom:1px solid var(--card-border); cursor:pointer;"><div style="font-size:0.92rem;">${nuEsc(f.name)}</div><div style="font-size:0.73rem; color:var(--text-dim);">por 100 g: ${nuFoodLine(f)}</div></div>`).join('');
+        const l = n.foods.filter(f => nuFoodMatch(f, q, g)).sort(cmp);
+        h = nuFoodGroupedHTML(l, 'p', f => `nuPickChoose('f','${f.id}')`, !!(q || g));
         if (!l.length) h = `<div style="font-size:0.85rem; color:var(--text-dim); text-align:center; padding:16px 6px;">${n.foods.length ? 'Ninguno coincide.' : 'Aún no tienes alimentos. Crea el primero abajo.'}</div>`;
       }
       document.getElementById('nu-pick-list').innerHTML = h;
@@ -6016,7 +6160,9 @@
       const name = (p.product_name_es || p.product_name || '').trim();
       if (!name || (kcal == null && pr == null && c == null && f == null)) return null;
       const r1x = v => Math.round((v || 0) * 10) / 10;
-      return { name: name + (p.brands ? ' (' + String(p.brands).split(',')[0].trim() + ')' : ''), kcal: r1x(kcal != null ? kcal : (pr || 0) * 4 + (c || 0) * 4 + (f || 0) * 9), p: r1x(pr), c: r1x(c), f: r1x(f), bc: String(p.code || '') };
+      const o = { name, brand: p.brands ? String(p.brands).split(',')[0].trim() : '', kcal: r1x(kcal != null ? kcal : (pr || 0) * 4 + (c || 0) * 4 + (f || 0) * 9), p: r1x(pr), c: r1x(c), f: r1x(f), bc: String(p.code || '') };
+      [['sat', 'saturated-fat_100g'], ['sug', 'sugars_100g'], ['fib', 'fiber_100g'], ['salt', 'salt_100g']].forEach(([k, nk]) => { const v = pick(nk); if (v != null) o[k] = k === 'salt' ? Math.round(v * 100) / 100 : r1x(v); });
+      return o;
     }
     async function nuOffFetch(url) {
       const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
@@ -6024,7 +6170,7 @@
     }
     function nuOffShow(list) {
       window.__nuOffRes = list;
-      document.getElementById('nu-off-list').innerHTML = list.map((x, i) => `<div onclick="nuOffUse(${i})" style="padding:10px 4px; border-bottom:1px solid var(--card-border); cursor:pointer;"><div style="font-size:0.9rem;">${nuEsc(x.name)}</div><div style="font-size:0.73rem; color:var(--text-dim);">por 100 g: ${nuFoodLine(x)}</div></div>`).join('');
+      document.getElementById('nu-off-list').innerHTML = list.map((x, i) => nuFoodRowHTML(x, `nuOffUse(${i})`)).join('');
     }
     async function nuOffSearch() {
       const q = document.getElementById('nu-off-q').value.trim();
@@ -6052,13 +6198,66 @@
       } catch (e) { nuOffStatus('No se pudo consultar (¿sin internet?). Inténtalo de nuevo.'); }
     }
     // ---------- Leer tabla nutricional con IA (foto → Edge Function "nutrilabel" → Gemini) ----------
-    async function nuLabelPick(inp) {
+    // ---------- Leer tabla nutricional con IA (foto → recorte → Edge Function "nutrilabel" → Gemini) ----------
+    let nuCrop = null;
+    function nuLabelPick(inp) {
       const file = inp.files && inp.files[0]; inp.value = '';
       if (!file) return;
+      const url = URL.createObjectURL(file), im = document.getElementById('nu-crop-img');
+      im.onload = () => { nuCrop = { url, x0: 0.04, y0: 0.04, x1: 0.96, y1: 0.96 }; openModal('modal-nutri-crop'); requestAnimationFrame(nuCropDraw); };
+      im.onerror = () => { URL.revokeObjectURL(url); nuOffStatus('No se pudo abrir la imagen.'); };
+      im.src = url;
+    }
+    function nuCropDraw() {
+      if (!nuCrop) return; const b = document.getElementById('nu-crop-box');
+      b.style.left = nuCrop.x0 * 100 + '%'; b.style.top = nuCrop.y0 * 100 + '%';
+      b.style.width = (nuCrop.x1 - nuCrop.x0) * 100 + '%'; b.style.height = (nuCrop.y1 - nuCrop.y0) * 100 + '%';
+    }
+    function nuCropReset() { if (!nuCrop) return; Object.assign(nuCrop, { x0: 0, y0: 0, x1: 1, y1: 1 }); nuCropDraw(); }
+    (function () {
+      let drag = null;
+      document.addEventListener('pointerdown', e => {
+        const box = document.getElementById('nu-crop-box'); if (!nuCrop || !box || !box.contains(e.target)) return;
+        const r = document.getElementById('nu-crop-in').getBoundingClientRect();
+        drag = { c: e.target.dataset.c || 'move', sx: e.clientX, sy: e.clientY, w: r.width, h: r.height, o: Object.assign({}, nuCrop) };
+        try { e.target.setPointerCapture(e.pointerId); } catch (_) {}
+        e.preventDefault();
+      });
+      document.addEventListener('pointermove', e => {
+        if (!drag || !nuCrop) return; e.preventDefault();
+        const dx = (e.clientX - drag.sx) / drag.w, dy = (e.clientY - drag.sy) / drag.h, o = drag.o, m = 0.08, cl = v => Math.max(0, Math.min(1, v));
+        if (drag.c === 'move') {
+          const w = o.x1 - o.x0, h = o.y1 - o.y0, x0 = Math.max(0, Math.min(1 - w, o.x0 + dx)), y0 = Math.max(0, Math.min(1 - h, o.y0 + dy));
+          Object.assign(nuCrop, { x0, y0, x1: x0 + w, y1: y0 + h });
+        } else {
+          if (drag.c[1] === 'l') nuCrop.x0 = Math.min(cl(o.x0 + dx), nuCrop.x1 - m); else nuCrop.x1 = Math.max(cl(o.x1 + dx), nuCrop.x0 + m);
+          if (drag.c[0] === 't') nuCrop.y0 = Math.min(cl(o.y0 + dy), nuCrop.y1 - m); else nuCrop.y1 = Math.max(cl(o.y1 + dy), nuCrop.y0 + m);
+        }
+        nuCropDraw();
+      }, { passive: false });
+      const end = () => { drag = null; };
+      document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+    })();
+    function nuCropBlob() {
+      return new Promise((ok, ko) => {
+        const im = document.getElementById('nu-crop-img'), W = im.naturalWidth, H = im.naturalHeight, c0 = nuCrop;
+        const sx = c0.x0 * W, sy = c0.y0 * H, sw = (c0.x1 - c0.x0) * W, sh = (c0.y1 - c0.y0) * H;
+        const k = Math.min(1, 1600 / Math.max(sw, sh)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+        c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+        c.toBlob(b => b ? ok(b) : ko(new Error('blob')), 'image/jpeg', 0.88);
+      });
+    }
+    async function nuCropGo() {
+      if (!nuCrop) return;
+      let blob; try { blob = await nuCropBlob(); } catch (e) { nuOffStatus('No se pudo preparar la foto.'); }
+      URL.revokeObjectURL(nuCrop.url); nuCrop = null; closeModal('modal-nutri-crop');
+      if (blob) nuLabelSend(blob);
+    }
+    async function nuLabelSend(blob) {
       if (!navigator.onLine) { nuOffStatus('Necesitas internet para leer la foto.'); return; }
-      nuOffStatus('Preparando la foto…'); document.getElementById('nu-off-list').innerHTML = '';
+      document.getElementById('nu-off-list').innerHTML = '';
       try {
-        const blob = await nuLabelResize(file);
         nuOffStatus('Leyendo la tabla con IA… (unos segundos)');
         const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 60000);
         let res; try {
@@ -6070,34 +6269,22 @@
           if (j && j.error === 'sin_clave_ia') nuOffStatus('La IA aún no está activada (falta la clave de Google).');
           else if (res.status === 429 || (j && j.status === 429)) nuOffStatus('Se ha alcanzado el límite gratuito de la IA. Inténtalo en un rato.');
           else if (j && j.status === 503) nuOffStatus('La IA de Google está saturada ahora mismo. Inténtalo en un minuto.');
-          else nuOffStatus('No se pudo leer la foto. Prueba con más luz y la tabla bien enfocada.');
+          else nuOffStatus('No se pudo leer la foto. Prueba a recortar solo la tabla.');
           return;
         }
         if (j.kcal == null && j.p == null && j.c == null && j.f == null) { nuOffStatus('No he encontrado una tabla nutricional en la foto. Prueba otra vez.'); return; }
         const r1x = v => Math.round((v || 0) * 10) / 10;
         const kcal = j.kcal != null ? j.kcal : (j.p || 0) * 4 + (j.c || 0) * 4 + (j.f || 0) * 9;
-        nuScanStop(); closeModal('modal-nutri-off');
-        nuPrefill = { name: j.name || '', kcal: r1x(kcal), p: r1x(j.p), c: r1x(j.c), f: r1x(j.f), bc: '' };
-        nuFoodEditOpen(null);
+        nuScanStop(); nuOffStatus(''); closeModal('modal-nutri-off');
+        const pf = { src: 'ia', name: j.name || '', brand: j.brand || '', grp: NU_GRP_IDS.includes(j.group) ? j.group : (j.name ? nuGroupGuess(j.name) : 'otro'), kcal: r1x(kcal), p: r1x(j.p), c: r1x(j.c), f: r1x(j.f), bc: '' };
+        ['sat', 'sug', 'fib', 'salt'].forEach(k => { if (j[k] != null) pf[k] = k === 'salt' ? Math.round(j[k] * 100) / 100 : r1x(j[k]); });
+        nuPrefill = pf; nuFoodEditOpen(null);
         const h = document.getElementById('nu-f-hint'); if (h) h.textContent = 'Leído con IA: revisa los valores antes de guardar. ' + h.textContent;
       } catch (e) { nuOffStatus('No se pudo leer la foto (¿sin internet?). Inténtalo de nuevo.'); }
     }
-    function nuLabelResize(file) {
-      return new Promise((ok, ko) => {
-        const url = URL.createObjectURL(file), im = new Image();
-        im.onload = () => {
-          const m = 1600, k = Math.min(1, m / Math.max(im.width, im.height));
-          const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-          c.toBlob(b => b ? ok(b) : ko(new Error('blob')), 'image/jpeg', 0.85);
-        };
-        im.onerror = () => { URL.revokeObjectURL(url); ko(new Error('img')); };
-        im.src = url;
-      });
-    }
     function nuOffUse(i) {
       const x = (window.__nuOffRes || [])[i]; if (!x) return;
-      nuScanStop(); closeModal('modal-nutri-off'); nuPrefill = x; nuFoodEditOpen(null);
+      nuScanStop(); closeModal('modal-nutri-off'); nuPrefill = Object.assign({ src: x.bc ? 'bc' : 'off' }, x); nuFoodEditOpen(null);
     }
     async function nuScanStart() {
       if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { nuOffStatus('Este navegador no puede leer códigos con la cámara. Escribe el número del código.'); return; }
@@ -6108,7 +6295,7 @@
         document.getElementById('nu-scan-box').classList.remove('hidden'); nuOffStatus('Buscando código…');
         nuScanTimer = setInterval(async () => {
           if (document.getElementById('modal-nutri-off').classList.contains('hidden')) { nuScanStop(); return; }
-          try { const r = await det.detect(v); if (r && r.length) { const c = r[0].rawValue; nuScanStop(); document.getElementById('nu-off-bc').value = c; nuOffBarcode(c); } } catch (e) {}
+          try { const r = await det.detect(v); if (r && r.length) { const c = r[0].rawValue; nuScanStop(); nuOffBarcode(c); } } catch (e) {}
         }, 400);
       } catch (e) { nuScanStop(); nuOffStatus('No se pudo abrir la cámara (¿permiso denegado?). Escribe el número del código.'); }
     }
