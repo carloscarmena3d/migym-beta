@@ -890,7 +890,7 @@
   </div>
   <script>
     (function() {
-      try { if (localStorage.getItem('gym_session')) { var sp = document.getElementById('pwa-splash'); if (sp) sp.style.display = 'none'; return; } } catch (e) {}
+      try { var _gs = JSON.parse(localStorage.getItem('gym_session') || 'null'); if (_gs && _gs.logs && Object.keys(_gs.logs).some(function (k) { return (_gs.logs[k] || []).length > 0; })) { var sp = document.getElementById('pwa-splash'); if (sp) sp.style.display = 'none'; return; } } catch (e) {}
       document.documentElement.classList.add('splashing');
       function hideSplash() {
         var el = document.getElementById('pwa-splash');
@@ -3329,7 +3329,9 @@
     }
 
     function saveDB() { try { localStorage.setItem('gym_db', JSON.stringify(db)); try { if (typeof cloudScheduleBackup === 'function') cloudScheduleBackup(); } catch (e2) {} } catch(e) { if (!window.__saveErrShown) { window.__saveErrShown = true; customAlert('No se pudo guardar: el almacenamiento del móvil está lleno. Exporta un respaldo.'); } } }
-    function saveSession() { if (session) localStorage.setItem('gym_session', JSON.stringify(session)); else { localStorage.removeItem('gym_session'); localStorage.removeItem('gym_rest_timer'); } }
+    // Un entreno solo cuenta como abierto (y se guarda) si tiene al menos una serie apuntada
+    function sessionHasSets(x) { return !!(x && x.logs && Object.keys(x.logs).some(k => (x.logs[k] || []).length > 0)); }
+    function saveSession() { if (session && sessionHasSets(session)) localStorage.setItem('gym_session', JSON.stringify(session)); else { localStorage.removeItem('gym_session'); localStorage.removeItem('gym_rest_timer'); } }
 
     function forceResetAllData() {
       localStorage.removeItem('gym_db');
@@ -3453,6 +3455,7 @@
 
     let session = null;
     try { session = JSON.parse(localStorage.getItem('gym_session')) || null; } catch(e) { session = null; }
+    if (session && !sessionHasSets(session)) { session = null; try { localStorage.removeItem('gym_session'); localStorage.removeItem('gym_rest_timer'); } catch (e) {} }
     
     // MODO DE HISTORIAL: 'table' ó 'cards'
     let historyViewMode = localStorage.getItem('gym_view_mode') || 'cards';
