@@ -58,6 +58,7 @@
       --green: #3ee0b8;
       --red: #ff5d73;
       --yellow: #ffc85a;
+      --orange: #ffa04d;
       --blue: #5aa9ff;
       --purple: #a855f7;
       --surface-1: #111d38;
@@ -672,7 +673,7 @@
     #view-home .hm-head { display: flex; justify-content: space-between; align-items: flex-start; margin: 6px 0 16px; }
     #view-home .hm-title { font-size: 2.1rem; line-height: .95; margin-top: 4px; }
     .hm-ibtn { width: 42px; height: 42px; border-radius: 50%; border: none; color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .hm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .hm-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
     .hm-tile { padding: 14px; margin: 0; cursor: pointer; min-height: 150px; display: flex; flex-direction: column; }
     .hm-tile:active, .hm-click:active { transform: scale(0.98); }
     .hm-big { font-size: 1.7rem; }
@@ -946,11 +947,9 @@
       #pwa-splash .sp-p1.sp-r { --dx:-70px; animation:spPlate .55s .74s cubic-bezier(.22,1.45,.4,1) forwards; }
       #pwa-splash .sp-p2.sp-l { --dx:50px; animation:spPlate .5s .92s cubic-bezier(.22,1.5,.4,1) forwards; }
       #pwa-splash .sp-p2.sp-r { --dx:-50px; animation:spPlate .5s .92s cubic-bezier(.22,1.5,.4,1) forwards; }
-      #pwa-splash .sp-glint { transform-box:view-box; animation:spGlint .7s 1.25s ease-in-out both; }
       #pwa-splash .sp-logo { animation:spIn .7s cubic-bezier(.2,.8,.2,1) both, spGlow 1s 1.15s ease-out both; }
       @keyframes spHandle { to { stroke-dashoffset:0; } }
       @keyframes spPlate { 0% { opacity:0; transform:translateX(var(--dx)) scale(.6,.15); } 30% { opacity:1; } 100% { opacity:1; transform:none; } }
-      @keyframes spGlint { from { translate:0 0; } to { translate:860px 0; } }
       @keyframes spGlow { 0% { box-shadow:0 0 0 1px #ffffff14, 0 18px 50px #000a, 0 0 60px #ff7a4533; } 30% { box-shadow:0 0 0 1px #ffffff30, 0 18px 50px #000a, 0 0 90px #ff7a45aa; } 100% { box-shadow:0 0 0 1px #ffffff14, 0 18px 50px #000a, 0 0 60px #ff7a4533; } }
       @keyframes spIn { from { opacity:0; transform:scale(.8) rotate(-6deg); } to { opacity:1; transform:none; } }
       @keyframes spUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
@@ -961,9 +960,8 @@
 <linearGradient id="cgD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a"></stop><stop offset="1" stop-color="#ff6a3d"></stop></linearGradient>
 <radialGradient id="bl1D" cx=".78" cy=".2" r=".55"><stop offset="0" stop-color="#ff7a45" stop-opacity=".55"></stop><stop offset="1" stop-color="#ff7a45" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="bl2D" cx=".15" cy=".85" r=".6"><stop offset="0" stop-color="#3b5fc0" stop-opacity=".55"></stop><stop offset="1" stop-color="#3b5fc0" stop-opacity="0"></stop></radialGradient>
-<linearGradient id="gtD" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"></stop><stop offset=".5" stop-color="#fff" stop-opacity=".45"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
 <filter id="glD" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
-</defs><rect width="512" height="512" fill="url(#cgD)"></rect><rect width="512" height="512" fill="url(#bl2D)" opacity=".35"></rect><g transform="translate(256 256) rotate(-35) translate(-256 -256)" fill="none" stroke="#1a0d06" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"><path class="sp-h" pathLength="1" d="M256 256H176"></path><path class="sp-h" pathLength="1" d="M256 256H336"></path><path class="sp-p sp-p1 sp-l" d="M176 186v140"></path><path class="sp-p sp-p1 sp-r" d="M336 186v140"></path><path class="sp-p sp-p2 sp-l" d="M126 216v80"></path><path class="sp-p sp-p2 sp-r" d="M386 216v80"></path></g><rect class="sp-glint" x="-260" y="-100" width="180" height="712" fill="url(#gtD)" transform="rotate(20 256 256)"></rect></svg></div>
+</defs><rect width="512" height="512" fill="url(#cgD)"></rect><rect width="512" height="512" fill="url(#bl2D)" opacity=".35"></rect><g transform="translate(256 256) rotate(-35) translate(-256 -256)" fill="none" stroke="#1a0d06" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"><path class="sp-h" pathLength="1" d="M256 256H176"></path><path class="sp-h" pathLength="1" d="M256 256H336"></path><path class="sp-p sp-p1 sp-l" d="M176 186v140"></path><path class="sp-p sp-p1 sp-r" d="M336 186v140"></path><path class="sp-p sp-p2 sp-l" d="M126 216v80"></path><path class="sp-p sp-p2 sp-r" d="M386 216v80"></path></g></svg></div>
       <div class="sp-sub">Dale <span>duro</span></div>
       <div class="sp-name">MiGymApp</div>
       <div class="sp-bar"><i></i></div>
@@ -1983,7 +1981,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 25</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 26</p>
     </div>
   </div>
 
@@ -12850,12 +12848,11 @@ function openEditHistorySetModal(type, idx) {
       try {
         const n = nuEnsure(), v = nuDayView(todayISO()), t = v.t, g = n.goals[t] || {}, tot = v.any ? v.eaten : nuDayTotals(t);
         const p = g.kcal > 0 ? tot.kcal / g.kcal : 0;
-        const left = g.kcal > 0 ? g.kcal - tot.kcal : 0;
-        nuHtml += '<div style="flex:1; display:flex; align-items:center; gap:12px; margin-top:6px;">' + shakerSVG(p)
-          + '<div style="min-width:0;"><div class="it" data-cnt="' + Math.round(tot.kcal) + '" style="font-size:1.35rem; line-height:1;">' + bNum(tot.kcal) + '</div>'
-          + '<div style="font-size:0.58rem; color:var(--text-dim); font-weight:800; margin-top:3px; white-space:nowrap;">' + (g.kcal > 0 ? 'DE ' + bNum(g.kcal) + ' ' : '') + 'KCAL</div>'
-          + '<div style="font-size:0.62rem; color:var(--accent); font-weight:800; margin-top:8px; white-space:nowrap;">' + (g.kcal > 0 ? (left > 50 ? 'QUEDAN ' + bNum(left) : '¡COMPLETO!') : '') + '</div>'
-          + '<div style="font-size:0.62rem; color:var(--text-dim); margin-top:2px;">' + (v.any ? 'comido' : 'plan') + '</div></div></div>';
+        const mac = (k, l, col) => '<div style="display:flex; align-items:center; gap:5px; font-size:0.68rem; color:var(--text-dim); white-space:nowrap; margin-top:3px;"><span style="width:7px; height:7px; border-radius:50%; background:' + col + '; flex:none;"></span>' + l + ' ' + Math.round(tot[k] || 0) + '</div>';
+        nuHtml += '<div style="flex:1; display:flex; align-items:center; gap:9px; margin-top:8px;">' + nuRingsSVG(tot, g)
+          + '<div style="min-width:0;"><div class="it" data-cnt="' + Math.round(tot.kcal) + '" style="font-size:1.15rem; line-height:1;">' + bNum(tot.kcal) + '</div>'
+          + '<div style="font-size:0.54rem; color:var(--text-dim); font-weight:800; margin:2px 0 5px; white-space:nowrap;">' + (g.kcal > 0 ? 'DE ' + bNum(g.kcal) + ' ' : '') + 'KCAL</div>'
+          + mac('p', 'P', 'var(--red)') + mac('c', 'H', 'var(--orange)') + mac('f', 'G', 'var(--yellow)') + '</div></div>';
       } catch (e) { nuHtml += '<div style="color:var(--text-dim); font-size:0.8rem; margin-top:10px;">Sin plan todavía</div>'; }
       // Pasos (hoy)
       let stHtml = '<div class="lbl">Pasos</div>';
@@ -12900,62 +12897,18 @@ function openEditHistorySetModal(type, idx) {
     }
     // Animaciones al mostrar Inicio: pasos (luces + número), kcal (aro + número); el peso se dibuja con CSS.
     // ---------- Shaker de kcal (Inicio): se llena y el líquido queda a nivel al inclinar el móvil ----------
-    // Cápsula de cristal (idea K3) más fina, con tapa discreta que evoca un shaker
-    function shakerSVG(p) {
-      const f = Math.max(0, Math.min(1, p || 0)), id = 'shk' + Math.random().toString(36).slice(2, 7);
-      const body = 'M24 12 L40 12 Q50 12 50 22 L50 64 Q50 74 40 74 L24 74 Q14 74 14 64 L14 22 Q14 12 24 12 Z';
-      let ticks = '';
-      [28, 38, 48, 58].forEach((y, i) => { ticks += '<line x1="' + (i % 2 ? 42 : 44) + '" y1="' + y + '" x2="46" y2="' + y + '" />'; });
-      return '<svg class="hm-shaker" data-f="' + f.toFixed(3) + '" data-top="13" data-bot="74" data-cx="32" data-id="' + id + '" width="66" height="96" viewBox="6 2 52 76" style="flex:none; overflow:visible;"><defs>'
-        + '<clipPath id="' + id + 'c"><path d="' + body + '"/></clipPath>'
-        + '<linearGradient id="' + id + 'l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa26b"/><stop offset="1" stop-color="#ff5f30"/></linearGradient>'
-        + '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".35" stop-color="#fff" stop-opacity=".02"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>'
-        + '<linearGradient id="' + id + 'b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a" stop-opacity=".9"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity=".1"/></linearGradient></defs>'
-        + '<path d="' + body + '" fill="#ffffff0a"/>'
-        + '<g clip-path="url(#' + id + 'c)"><g class="shk-liq"></g></g>'
-        + '<path d="' + body + '" fill="url(#' + id + 'g)" stroke="url(#' + id + 'b)" stroke-width="1.3"/>'
-        + '<g stroke="#ffffff40" stroke-width="1" stroke-linecap="round">' + ticks + '</g>'
-        + '<rect x="18" y="19" width="2.6" height="40" rx="1.3" fill="#ffffff30"/><rect x="18" y="62" width="2.6" height="4" rx="1.3" fill="#ffffff24"/>'
-        + '<rect x="19" y="5.5" width="26" height="5" rx="2.5" fill="#ffffff12" stroke="#ffffff2a" stroke-width="1"/><rect x="26" y="2.5" width="12" height="3" rx="1.5" fill="#ffffff1c"/>'
-        + '</svg>';
-    }
-    let shkTilt = 0, shkTiltV = 0, shkTiltTarget = 0, shkLoop = 0, shkOriBound = false;
-    function shakerStart(svg) {
-      if (!svg) return;
-      const target = +svg.dataset.f || 0, t0 = performance.now(), liq = svg.querySelector('.shk-liq');
-      const bubbles = Array.from({ length: 7 }, (_, i) => ({ x: 19 + ((i * 37) % 26), s: 5 + (i * 7 % 8), r: 0.7 + (i % 3) * 0.45, o: i * 11 }));
-      if (!shkOriBound && 'DeviceOrientationEvent' in window) {
-        shkOriBound = true;
-        window.addEventListener('deviceorientation', e => {
-          if (e.gamma == null) return;
-          const ang = (screen.orientation && screen.orientation.angle) || 0;
-          let g = ang === 90 ? -e.beta : ang === 270 ? e.beta : e.gamma;
-          shkTiltTarget = Math.max(-50, Math.min(50, g || 0));
-        });
-      }
-      const my = ++shkLoop;
-      let last = t0;
-      const frame = now => {
-        if (my !== shkLoop || !svg.isConnected) return;
-        const dt = Math.min(0.05, (now - last) / 1000); last = now;
-        // muelle con algo de vaivén para que el líquido "chapotee"
-        shkTiltV += ((shkTiltTarget - shkTilt) * 60 - shkTiltV * 7) * dt; shkTilt += shkTiltV * dt;
-        const T = (now - t0) / 1000, k = Math.min(1, T / 1.6), e = 1 - Math.pow(1 - k, 3);
-        const top = +svg.dataset.top, bot = +svg.dataset.bot, cxx = +svg.dataset.cx, f = target * e, y = bot - f * (bot - top - 1);
-        if (f > 0.003) {
-          const amp = 1 + Math.min(2, Math.abs(shkTiltV) * 0.035) + (1 - k) * 1.2;
-          const wv = (ph, a) => { let d = 'M-40 ' + y.toFixed(1); for (let i = 0; i <= 36; i++) { const x = -40 + i * 4; d += ' L' + x + ' ' + (y + a * Math.sin(x / 6 + ph)).toFixed(2); } return d + ' L110 150 L-40 150 Z'; };
-          let b = '';
-          bubbles.forEach(q => { const cy = bot - ((T * q.s + q.o) % (bot - y + 4)); if (cy > y + 2) b += '<circle cx="' + q.x + '" cy="' + cy.toFixed(1) + '" r="' + q.r + '" fill="#fff" opacity=".45"/>'; });
-          liq.setAttribute('transform', 'rotate(' + (-shkTilt).toFixed(2) + ' ' + cxx + ' ' + y.toFixed(1) + ')');
-          liq.innerHTML = '<path d="' + wv(-T * 2.2 + 1.3, amp * 0.8) + '" fill="#ff8a5b55"/><path d="' + wv(T * 2.8, amp) + '" fill="url(#' + svg.dataset.id + 'l)" stroke="#ffd2b0" stroke-opacity=".75" stroke-width="1"/>' + b;
-        } else liq.innerHTML = '';
-        requestAnimationFrame(frame);
-      };
-      requestAnimationFrame(frame);
+    // Aros concéntricos de nutrición (K2): kcal fuera, luego proteína (rojo), hidratos (naranja) y grasa (amarillo)
+    function nuRingsSVG(tot, g) {
+      const S = 80, c = S / 2, rows = [['kcal', 35, 7, 'url(#nrg)'], ['p', 26, 5, 'var(--red)'], ['c', 19.5, 5, 'var(--orange)'], ['f', 13, 5, 'var(--yellow)']];
+      let out = '<svg width="' + S + '" height="' + S + '" viewBox="0 0 ' + S + ' ' + S + '" style="flex:none; overflow:visible;"><defs><linearGradient id="nrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient></defs>';
+      rows.forEach(([k, r, w, col]) => {
+        const C = 2 * Math.PI * r, pr = g[k] > 0 ? Math.min(1, (tot[k] || 0) / g[k]) : 0;
+        out += '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="#ffffff10" stroke-width="' + w + '"/>';
+        if (pr > 0) out += '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" style="stroke:' + col + '; filter:drop-shadow(0 0 4px #ff7a4555);" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + (pr * C).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 ' + c + ' ' + c + ')"/>';
+      });
+      return out + '</svg>';
     }
     function homeAnimate(el) {
-      shakerStart(el.querySelector('.hm-shaker'));
       const sg = document.getElementById('hm-steps-g');
       if (sg) { const v = +sg.dataset.v, g = +sg.dataset.g; animRun(1600, e => { if (!sg.isConnected) throw 0; sg.innerHTML = gaugeBlock(Math.round(v * e), g, 1); }); }
       el.querySelectorAll('[data-cnt]').forEach(n => { const to = +n.dataset.cnt; animRun(1400, e => { if (!n.isConnected) throw 0; n.textContent = bNum(to * e); }); });
