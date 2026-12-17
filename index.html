@@ -6060,7 +6060,7 @@
       try {
         const blob = await nuLabelResize(file);
         nuOffStatus('Leyendo la tabla con IA… (unos segundos)');
-        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 45000);
+        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 60000);
         let res; try {
           res = await fetch(CLOUD_URL + '/functions/v1/nutrilabel', { method: 'POST', body: blob, signal: ctl.signal,
             headers: { 'apikey': CLOUD_ANON, 'x-sync-key': cloudGetKey(), 'Content-Type': 'image/jpeg' } });
@@ -6069,6 +6069,7 @@
         if (!res.ok || !j || !j.ok) {
           if (j && j.error === 'sin_clave_ia') nuOffStatus('La IA aún no está activada (falta la clave de Google).');
           else if (res.status === 429 || (j && j.status === 429)) nuOffStatus('Se ha alcanzado el límite gratuito de la IA. Inténtalo en un rato.');
+          else if (j && j.status === 503) nuOffStatus('La IA de Google está saturada ahora mismo. Inténtalo en un minuto.');
           else nuOffStatus('No se pudo leer la foto. Prueba con más luz y la tabla bien enfocada.');
           return;
         }
