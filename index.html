@@ -811,6 +811,11 @@
     .nu-g4 input.nu-bad { color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
     .nu-gl { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-dim); text-align: center; margin-bottom: 3px; }
     .nu-blk-t { font-size: 0.9rem; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 1px; color: var(--text); margin: 16px 0 8px; }
+    .nu-sw { position: relative; flex: none; width: 68px; height: 30px; padding: 0; border: none; border-radius: 999px; background: var(--glass); box-shadow: inset 0 0 0 1px #ffffff1f; display: flex; align-items: center; cursor: pointer; font-family: inherit; text-transform: none; font-style: normal; letter-spacing: 0; }
+    .nu-sw i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--ag); box-shadow: 0 0 10px #ff7a4566; transition: transform 0.25s ease; }
+    .nu-sw.on i { transform: translateX(38px); }
+    .nu-sw span { position: relative; z-index: 1; flex: 1; text-align: center; font-size: 0.85rem; font-weight: 900; color: var(--text-dim); transition: color 0.25s; }
+    .nu-sw:not(.on) .a, .nu-sw.on .b { color: #1a0d06; }
     /* Sin barras de desplazamiento visibles en ninguna parte */
     * { scrollbar-width: none; }
     *::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none; }
@@ -5720,7 +5725,8 @@
     }
 
     // ---------- Objetivos (tipos de día, objetivo del día y de cada bloque; todo enlazado: P×4 + H×4 + G×9) ----------
-    let nuGoalT = null, nuGoalEditTypes = false;
+    let nuGoalT = null, nuGoalEditTypes = false, nuPct = false;
+    const NU_KF = { p: 4, c: 4, f: 9 };
     const NU_GK = [['kcal', 'Kcal'], ['p', 'Prot. g'], ['c', 'Hidr. g'], ['f', 'Grasa g']];
     function nuHas(v) { return v !== '' && v != null && nuNum(v) > 0; }
     function nuMk(o) { return 4 * (o.p || 0) + 4 * (o.c || 0) + 9 * (o.f || 0); }
@@ -5744,7 +5750,30 @@
     function nuOpenGoals() { nuEnsure(); nuGoalT = nuDayType(); nuGoalEditTypes = false; openModal('modal-nutri-goals'); nuRenderGoals(); }
     function nuGoalType(t) { nuGoalT = t; nuGoalEditTypes = false; nuRenderGoals(); }
     function nuGoalInputs(raw, eff, bad, fn) {
-      return '<div class="nu-g4">' + NU_GK.map(([k, l]) => `<div><div class="nu-gl">${l}</div><input type="number" inputmode="decimal" step="any" min="0" class="${bad ? 'nu-bad' : ''}" value="${nuHas(raw[k]) ? nuNum(raw[k]) : ''}" placeholder="${eff[k] > 0 ? (k === 'kcal' ? Math.round(eff[k]) : nuFmt(eff[k])) : '—'}" onchange="${fn.replace('#', k)}"></div>`).join('') + '</div>';
+      // En modo %, los macros se muestran y se escriben como % de las calorías; siempre se guardan en gramos
+      const pc = (g, k) => eff.kcal > 0 ? Math.round(g * NU_KF[k] / eff.kcal * 100) : 0;
+      return '<div class="nu-g4">' + NU_GK.map(([k, l]) => {
+        const pm = nuPct && k !== 'kcal';
+        const val = nuHas(raw[k]) ? (pm ? pc(nuNum(raw[k]), k) : nuNum(raw[k])) : '';
+        const ph = eff[k] > 0 ? (k === 'kcal' ? Math.round(eff[k]) : pm ? pc(eff[k], k) : nuFmt(eff[k])) : '—';
+        const lab = pm ? l.replace(/ g$/, ' %') : l;
+        return `<div><div class="nu-gl">${lab}</div><input type="number" inputmode="decimal" step="any" min="0" class="${bad ? 'nu-bad' : ''}" value="${val}" placeholder="${ph}" onchange="${(pm ? fn.replace('(', 'Pct(') : fn).replace('#', k)}"></div>`;
+      }).join('') + '</div>';
+    }
+    function nuPctToG(kcal, k, v) { return nuHas(v) ? nuR(nuNum(v) / 100 * kcal / NU_KF[k]) : ''; }
+    function nuGoalSetPct(t, k, v) {
+      const raw = nuEnsure().goalsIn[t];
+      if (!nuHas(raw.kcal)) { showToast('Pon primero las calorías del día para usar porcentajes'); nuRenderGoals(); return; }
+      raw[k] = nuPctToG(nuNum(raw.kcal), k, v); nuGoalsChanged(t);
+    }
+    function nuSlotGoalSetPct(t, sid, k, v) {
+      const n = nuEnsure(); if (!n.slotGoals[t][sid]) n.slotGoals[t][sid] = {};
+      const r = n.slotGoals[t][sid];
+      if (!nuHas(r.kcal)) { showToast('Pon primero las calorías del bloque para usar porcentajes'); nuRenderGoals(); return; }
+      r[k] = nuPctToG(nuNum(r.kcal), k, v); nuGoalsChanged(t);
+    }
+    function nuPctSwitch() {
+      return `<button class="nu-sw${nuPct ? ' on' : ''}" onclick="nuPct=!nuPct; nuRenderGoals()" aria-label="Macros en gramos o en porcentaje"><i></i><span class="a">g</span><span class="b">%</span></button>`;
     }
     function nuMsg(txt, bad) { return `<div style="font-size:0.75rem; margin-top:6px; color:${bad ? 'var(--red)' : 'var(--text-dim)'};">${txt}</div>`; }
     function nuRenderGoals() {
@@ -5763,13 +5792,13 @@
       const raw = n.goalsIn[t], eff = nuDayEff(t), bs = nuBlocksSum(t), mk = nuMk(eff);
       const badK = eff.kcal > 0 && mk > 0 && Math.abs(eff.kcal - mk) > 10;
       const diffs = bs.any ? [['kcal', 'kcal', 10], ['p', 'g de proteína', 1], ['c', 'g de hidratos', 1], ['f', 'g de grasa', 1]].filter(([k, , tol]) => Math.abs(eff[k] - bs[k]) > tol) : [];
-      h += `<div class="card" style="--gc:${badK || diffs.length ? 'var(--red)' : 'var(--accent)'}; padding:12px 14px; margin-top:12px;"><div style="font-weight:bold;">Objetivo del día</div>`;
+      h += `<div class="card" style="--gc:${badK || diffs.length ? 'var(--red)' : 'var(--accent)'}; padding:12px 14px; margin-top:12px;"><div style="display:flex; align-items:center; justify-content:space-between;"><span style="font-weight:bold;">Objetivo del día</span>${nuPctSwitch()}</div>`;
       h += nuGoalInputs(raw, eff, badK, `nuGoalSet('${t}','#',this.value)`);
       if (badK) h += nuMsg('No cuadra: con estos macros salen ' + Math.round(mk) + ' kcal (' + (mk > eff.kcal ? 'sobran ' : 'faltan ') + Math.round(Math.abs(mk - eff.kcal)) + ' kcal respecto a las ' + Math.round(eff.kcal) + ').', true);
       else if (mk > 0) h += nuMsg('Proteínas ' + Math.round(eff.p * 4 / (eff.kcal || mk) * 100) + ' % · Hidratos ' + Math.round(eff.c * 4 / (eff.kcal || mk) * 100) + ' % · Grasas ' + Math.round(eff.f * 9 / (eff.kcal || mk) * 100) + ' %', false);
       if (diffs.length) h += nuMsg('Los bloques no cuadran con el total: ' + diffs.map(([k, u]) => { const d = bs[k] - eff[k]; return (d > 0 ? 'sobran ' : 'faltan ') + (k === 'kcal' ? Math.round(Math.abs(d)) : nuFmt(Math.abs(d))) + ' ' + u; }).join(', ') + '.', true);
       h += `<div style="font-size:0.7rem; color:var(--text-dim); margin-top:6px;">Lo que dejes vacío se calcula solo (1 g de proteína o de hidratos = 4 kcal, 1 g de grasa = 9 kcal).</div></div>`;
-      h += `<div class="nu-blk-t">Bloques</div>`;
+      h += `<div class="nu-blk-t" style="display:flex; align-items:center; justify-content:space-between;"><span>Bloques</span>${nuPctSwitch()}</div>`;
       (n.slots[t] || []).forEach((sid, i) => {
         const r = n.slotGoals[t][sid] || {}, e = nuBlockEff(t, sid), bm = nuMk(e), bad = nuHas(r.kcal) && bm > 0 && Math.abs(e.kcal - bm) > 10;
         h += `<div class="card" style="--gc:${bad ? 'var(--red)' : 'var(--accent)'}; padding:10px 14px; margin-bottom:8px;"><div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><span onclick="nuSlotRename('${t}','${sid}')" style="font-weight:bold; cursor:pointer; flex:1;">${nuEsc(nuSlotName(t, sid))}</span><button class="pm-btn num-btn" aria-label="Quitar bloque" onclick="nuSlotDelete('${t}','${sid}')">−</button></div>`;
