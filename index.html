@@ -1983,7 +1983,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 27</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 28</p>
     </div>
   </div>
 
@@ -5915,6 +5915,7 @@
       if (!n.water || typeof n.water !== 'object') n.water = { goal: 2500, log: {} };
       if (!(n.water.goal > 0)) n.water.goal = 2500;
       if (!n.water.log || typeof n.water.log !== 'object') n.water.log = {};
+      if (!Array.isArray(n.water.sizes) || !n.water.sizes.length) n.water.sizes = [250, 500];
       return n.water;
     }
     const nuL = ml => String(Math.round(ml / 10) / 100).replace('.', ',');
@@ -5936,18 +5937,33 @@
             <rect x="19" y="16" width="2.4" height="44" rx="1.2" fill="#ffffff2a" transform="rotate(-3 20 38)"/>
           </svg>
           <div style="flex:1; min-width:0;">
-            <div style="display:flex; justify-content:space-between; align-items:baseline;"><span style="font-weight:800; font-style:italic; text-transform:uppercase; font-size:0.85rem;">Agua</span><span onclick="nuWaterGoal()" style="font-size:0.72rem; color:var(--text-dim); cursor:pointer; text-decoration:underline dotted;">Meta ${nuL(w.goal)} L</span></div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline;"><span style="font-weight:800; font-style:italic; text-transform:uppercase; font-size:0.85rem;">Agua</span><span onclick="nuWaterSettings()" style="font-size:0.72rem; color:var(--text-dim); cursor:pointer; display:inline-flex; align-items:center; gap:4px;">Meta ${nuL(w.goal)} L <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></span></div>
             <div style="margin-top:4px;"><span class="it" style="font-size:1.35rem;">${nuL(ml)}</span><span style="font-size:0.75rem; color:var(--text-dim); font-weight:800;"> / ${nuL(w.goal)} L</span></div>
             <div style="font-size:0.72rem; color:${ml >= w.goal ? 'var(--accent)' : 'var(--text-dim)'}; font-weight:${ml >= w.goal ? 800 : 400}; margin-top:2px;">${ml >= w.goal ? '¡Meta cumplida!' : 'Te faltan ' + nuL((w.goal - ml)) + ' L'}</div>
           </div>
         </div>
-        <div style="display:flex; gap:8px; margin-top:10px;">${btn('+ Vaso 250 ml', "nuWaterAdd('" + iso + "',250)")}${btn('+ 500 ml', "nuWaterAdd('" + iso + "',500)")}<button class="pm-btn" onclick="nuWaterAdd('${iso}',-250)" aria-label="Quitar 250 ml" style="flex:none; width:38px; height:38px; min-width:38px; padding:0; margin:0; border-radius:50%; align-self:center; font-size:1.2rem; line-height:1;">−</button></div>
+        <div style="display:flex; gap:8px; margin-top:10px;">${w.sizes.map(z => btn('+ ' + z + ' ml', "nuWaterAdd('" + iso + "'," + z + ")")).join('')}<button class="pm-btn" onclick="nuWaterAdd('${iso}',-${Math.min.apply(null, w.sizes)})" aria-label="Quitar" style="flex:none; width:38px; height:38px; min-width:38px; padding:0; margin:0; border-radius:50%; align-self:center; font-size:1.2rem; line-height:1;">−</button></div>
       </div>`;
     }
     function nuWaterAdd(iso, d) {
       const w = nuWater(); w.log[iso] = Math.max(0, (w.log[iso] || 0) + d);
       if (!w.log[iso]) delete w.log[iso];
       saveDB(); nuRenderDay();
+    }
+    function nuWaterSettings() {
+      customActionSheet('Agua', [
+        { label: 'Cambiar meta diaria', action: () => nuWaterGoal() },
+        { label: 'Tamaños de mis vasos', action: () => nuWaterSizes() }
+      ]);
+    }
+    function nuWaterSizes() {
+      const w = nuWater();
+      customPrompt('Tamaños de tus vasos en ml, separados por comas (hasta 3). Ej.: 200, 330, 500', w.sizes.join(', '), v => {
+        const z = String(v).split(/[,;\s]+/).map(x => Math.round(parseFloat(x.replace(',', '.')))).filter(x => x >= 20 && x <= 3000);
+        const u = Array.from(new Set(z)).sort((a, b) => a - b).slice(0, 3);
+        if (!u.length) { if (typeof showToast === 'function') showToast('Pon al menos un tamaño entre 20 y 3000 ml'); return; }
+        w.sizes = u; saveDB(); nuRenderDay();
+      }, 'text');
     }
     function nuWaterGoal() {
       const w = nuWater();
