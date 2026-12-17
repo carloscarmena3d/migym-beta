@@ -761,6 +761,8 @@
     @keyframes hmDraw { to { stroke-dashoffset: 0; } }
     .hm-tip { opacity: 0; transform: scale(.3); animation: hmTip .45s 1.35s cubic-bezier(.3,1.6,.5,1) forwards; }
     @keyframes hmTip { to { opacity: 1; transform: scale(1); } }
+    .hm-bar { animation: hmBar 1.3s .2s cubic-bezier(.3,.7,.3,1) both; }
+    @keyframes hmBar { from { width: 0; } }
     .hm-fade { opacity: 0; animation: hmFade .9s .6s ease forwards; }
     @keyframes hmFade { to { opacity: 1; } }
     .nu-grp-h { display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px solid var(--card-border); cursor:pointer; }
@@ -1981,7 +1983,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 26</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 27</p>
     </div>
   </div>
 
@@ -5466,6 +5468,8 @@
         if (nl) { L.push(''); L.push('## Objetivos de nutrición (plan diario)'); nl.forEach(x => L.push(x)); }
         const ll = nuLogReportLines(a, b);
         if (ll) { L.push(''); L.push('## Lo que ha comido (registro diario)'); ll.forEach(x => L.push(x)); }
+        const wl = nuWaterReportLines(a, b);
+        if (wl) { L.push(''); L.push('## Agua bebida'); wl.forEach(x => L.push(x)); }
       } catch (e) {}
       return L.join('\n').trim();
     }
@@ -5875,7 +5879,7 @@
           return `<div style="flex:1;"><div style="font-size:0.7rem; color:var(--text-dim);">${l}</div><div style="font-size:0.9rem; font-weight:bold;">${nuFmt(tot[k])}<span style="font-size:0.7rem; color:var(--text-dim); font-weight:normal;"> / ${nuFmt(g[k])} g</span></div><div style="height:6px; background:var(--card-border); border-radius:3px; margin-top:3px; overflow:hidden;"><div style="height:100%; width:${b.w}%; background:${b.col};"></div></div><div style="font-size:0.68rem; color:${g[k] > 0 ? b.col : 'var(--text-dim)'}; margin-top:2px;">${g[k] > 0 ? (d >= 0 ? 'faltan ' + nuFmt(d) : 'sobran ' + nuFmt(-d)) : ''}</div></div>`;
         }).join('')}</div>
       </div>`;
-      h += `<button class="btn btn-secondary" onclick="nuFitOpen()" style="margin-top:10px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:6px;"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>Cuadrar macros</button>`;
+      h += nuWaterHTML(iso);
       n.slots[t].forEach(sid => {
         const sl = L && L.s && L.s[sid], name = nuEsc(nuSlotName(t, sid)), sg = nuBlockEff(t, sid), plan = (n.plan[t][sid] || []), pt = nuSlotTotal(t, sid);
         if (sl && sl.ok) {
@@ -5901,7 +5905,99 @@
       });
       h += `<div style="font-size:0.72rem; color:var(--text-dim); text-align:center; margin-top:8px;">Toca el círculo de un bloque cuando lo hayas comido tal cual. Si comiste otra cosa, pulsa «Comí otra cosa».</div>`;
       h += nuWeekHTML(iso);
+      h += '<button class="btn" onclick="nuFitOpen()" style="margin-top:14px;">Cuadrar macros</button>';
       el.innerHTML = h;
+      nuWaterStart(el.querySelector('.nu-glass'));
+    }
+    // ---------- Agua (Beta): db.nutrition.water = { goal: ml, log: { 'YYYY-MM-DD': ml } } ----------
+    function nuWater() {
+      const n = nuEnsure();
+      if (!n.water || typeof n.water !== 'object') n.water = { goal: 2500, log: {} };
+      if (!(n.water.goal > 0)) n.water.goal = 2500;
+      if (!n.water.log || typeof n.water.log !== 'object') n.water.log = {};
+      return n.water;
+    }
+    const nuL = ml => String(Math.round(ml / 10) / 100).replace('.', ',');
+    let nuWaterPrev = null;
+    function nuWaterHTML(iso) {
+      const w = nuWater(), ml = w.log[iso] || 0, f = Math.min(1, ml / w.goal), id = 'gl' + Math.random().toString(36).slice(2, 7);
+      const body = 'M14 10 L50 10 L46.5 68 Q46 74 40 74 L24 74 Q18 74 17.5 68 Z';
+      const from = nuWaterPrev && nuWaterPrev.iso === iso ? nuWaterPrev.f : 0; nuWaterPrev = { iso, f };
+      const btn = (lbl, fn) => `<button class="btn btn-secondary btn-small" onclick="${fn}" style="margin:0; flex:1; padding-left:4px; padding-right:4px; white-space:nowrap;">${lbl}</button>`;
+      return `<div class="card" style="--gc:var(--accent); background:var(--surface-1); padding:12px; margin-top:10px;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <svg class="nu-glass" data-f="${f.toFixed(3)}" data-from="${from.toFixed(3)}" data-id="${id}" width="56" height="70" viewBox="8 6 48 70" style="flex:none; overflow:visible;"><defs>
+            <clipPath id="${id}c"><path d="${body}"/></clipPath>
+            <linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#3f8cff"/></linearGradient>
+            <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+            <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs>
+            <path d="${body}" fill="#ffffff08"/><g clip-path="url(#${id}c)"><g class="gl-liq"></g></g>
+            <path d="${body}" fill="url(#${id}g)" stroke="url(#${id}b)" stroke-width="1.4" stroke-linejoin="round"/>
+            <rect x="19" y="16" width="2.4" height="44" rx="1.2" fill="#ffffff2a" transform="rotate(-3 20 38)"/>
+          </svg>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;"><span style="font-weight:800; font-style:italic; text-transform:uppercase; font-size:0.85rem;">Agua</span><span onclick="nuWaterGoal()" style="font-size:0.72rem; color:var(--text-dim); cursor:pointer; text-decoration:underline dotted;">Meta ${nuL(w.goal)} L</span></div>
+            <div style="margin-top:4px;"><span class="it" style="font-size:1.35rem;">${nuL(ml)}</span><span style="font-size:0.75rem; color:var(--text-dim); font-weight:800;"> / ${nuL(w.goal)} L</span></div>
+            <div style="font-size:0.72rem; color:${ml >= w.goal ? 'var(--accent)' : 'var(--text-dim)'}; font-weight:${ml >= w.goal ? 800 : 400}; margin-top:2px;">${ml >= w.goal ? '¡Meta cumplida!' : 'Te faltan ' + nuL((w.goal - ml)) + ' L'}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px;">${btn('+ Vaso 250 ml', "nuWaterAdd('" + iso + "',250)")}${btn('+ 500 ml', "nuWaterAdd('" + iso + "',500)")}<button class="pm-btn" onclick="nuWaterAdd('${iso}',-250)" aria-label="Quitar 250 ml" style="flex:none; width:38px; height:38px; min-width:38px; padding:0; margin:0; border-radius:50%; align-self:center; font-size:1.2rem; line-height:1;">−</button></div>
+      </div>`;
+    }
+    function nuWaterAdd(iso, d) {
+      const w = nuWater(); w.log[iso] = Math.max(0, (w.log[iso] || 0) + d);
+      if (!w.log[iso]) delete w.log[iso];
+      saveDB(); nuRenderDay();
+    }
+    function nuWaterGoal() {
+      const w = nuWater();
+      customPrompt('Meta diaria de agua (litros)', nuL(w.goal), v => {
+        const x = parseFloat(String(v).replace(',', '.'));
+        if (!(x > 0 && x <= 10)) { if (typeof showToast === 'function') showToast('Pon un número de litros entre 0,1 y 10'); return; }
+        w.goal = Math.round(x * 1000); saveDB(); nuRenderDay();
+      }, 'text');
+    }
+    function nuWaterReportLines(a, b) {
+      const n = db.nutrition; if (!n || !n.water || !n.water.log) return null;
+      const days = Object.keys(n.water.log).filter(d => d >= a && d <= b).sort(); if (!days.length) return null;
+      const L = days.map(d => '- ' + formatDate(d) + ': ' + nuL(n.water.log[d]) + ' L');
+      L.push('- Meta diaria: ' + nuL(n.water.goal) + ' L. Media de ' + days.length + ' días registrados: ' + nuL(days.reduce((x, d) => x + n.water.log[d], 0) / days.length) + ' L.');
+      return L;
+    }
+    // Líquido que se llena y queda a nivel al inclinar el móvil
+    let lqTilt = 0, lqTiltV = 0, lqTiltTarget = 0, lqLoop = 0, lqOriBound = false;
+    function nuWaterStart(svg) {
+      if (!svg) return;
+      const target = +svg.dataset.f || 0, from = +svg.dataset.from || 0, t0 = performance.now(), liq = svg.querySelector('.gl-liq');
+      const bubbles = Array.from({ length: 6 }, (_, i) => ({ x: 22 + ((i * 37) % 22), s: 4 + (i * 7 % 7), r: 0.6 + (i % 3) * 0.4, o: i * 11 }));
+      if (!lqOriBound && 'DeviceOrientationEvent' in window) {
+        lqOriBound = true;
+        window.addEventListener('deviceorientation', e => {
+          if (e.gamma == null) return;
+          const ang = (screen.orientation && screen.orientation.angle) || 0;
+          const g = ang === 90 ? -e.beta : ang === 270 ? e.beta : e.gamma;
+          lqTiltTarget = Math.max(-50, Math.min(50, g || 0));
+        });
+      }
+      const my = ++lqLoop, top = 10, bot = 74;
+      let last = t0;
+      const frame = now => {
+        if (my !== lqLoop || !svg.isConnected) return;
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        lqTiltV += ((lqTiltTarget - lqTilt) * 60 - lqTiltV * 7) * dt; lqTilt += lqTiltV * dt;
+        const T = (now - t0) / 1000, k = Math.min(1, T / 1.2), e = 1 - Math.pow(1 - k, 3);
+        const f = from + (target - from) * e, y = bot - f * (bot - top - 2);
+        if (f > 0.003) {
+          const amp = 0.9 + Math.min(2, Math.abs(lqTiltV) * 0.035) + (1 - k) * 1.4;
+          const wv = (ph, a) => { let d = 'M-40 ' + y.toFixed(1); for (let i = 0; i <= 36; i++) { const x = -40 + i * 4; d += ' L' + x + ' ' + (y + a * Math.sin(x / 6 + ph)).toFixed(2); } return d + ' L110 150 L-40 150 Z'; };
+          let b = '';
+          bubbles.forEach(q => { const cy = bot - ((T * q.s + q.o) % (bot - y + 4)); if (cy > y + 2) b += '<circle cx="' + q.x + '" cy="' + cy.toFixed(1) + '" r="' + q.r + '" fill="#fff" opacity=".45"/>'; });
+          liq.setAttribute('transform', 'rotate(' + (-lqTilt).toFixed(2) + ' 32 ' + y.toFixed(1) + ')');
+          liq.innerHTML = '<path d="' + wv(-T * 2.2 + 1.3, amp * 0.8) + '" fill="#5aa9ff55"/><path d="' + wv(T * 2.8, amp) + '" fill="url(#' + svg.dataset.id + 'l)" stroke="#d6ecff" stroke-opacity=".8" stroke-width="1"/>' + b;
+        } else liq.innerHTML = '';
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
     }
     // Resumen semanal (lunes a domingo) de lo registrado.
     function nuWeekHTML(iso) {
@@ -12848,11 +12944,14 @@ function openEditHistorySetModal(type, idx) {
       try {
         const n = nuEnsure(), v = nuDayView(todayISO()), t = v.t, g = n.goals[t] || {}, tot = v.any ? v.eaten : nuDayTotals(t);
         const p = g.kcal > 0 ? tot.kcal / g.kcal : 0;
-        const mac = (k, l, col) => '<div style="display:flex; align-items:center; gap:5px; font-size:0.68rem; color:var(--text-dim); white-space:nowrap; margin-top:3px;"><span style="width:7px; height:7px; border-radius:50%; background:' + col + '; flex:none;"></span>' + l + ' ' + Math.round(tot[k] || 0) + '</div>';
-        nuHtml += '<div style="flex:1; display:flex; align-items:center; gap:9px; margin-top:8px;">' + nuRingsSVG(tot, g)
-          + '<div style="min-width:0;"><div class="it" data-cnt="' + Math.round(tot.kcal) + '" style="font-size:1.15rem; line-height:1;">' + bNum(tot.kcal) + '</div>'
-          + '<div style="font-size:0.54rem; color:var(--text-dim); font-weight:800; margin:2px 0 5px; white-space:nowrap;">' + (g.kcal > 0 ? 'DE ' + bNum(g.kcal) + ' ' : '') + 'KCAL</div>'
-          + mac('p', 'P', 'var(--red)') + mac('c', 'H', 'var(--orange)') + mac('f', 'G', 'var(--yellow)') + '</div></div>';
+        const pk = g.kcal > 0 ? Math.min(1, tot.kcal / g.kcal) : 0, R = 24, C = 2 * Math.PI * R;
+        const bar = (k, l, col) => { const w = g[k] > 0 ? Math.min(100, (tot[k] || 0) / g[k] * 100) : 0; return '<div style="display:flex; align-items:center; gap:6px; margin-top:6px;"><span style="font-size:0.62rem; font-weight:800; color:var(--text-dim); width:9px;">' + l + '</span><div style="flex:1; height:6px; border-radius:3px; background:#ffffff12; overflow:hidden;"><div class="hm-bar" style="height:100%; width:' + w.toFixed(1) + '%; border-radius:3px; background:' + col + ';"></div></div><span style="font-size:0.64rem; color:var(--text-dim); min-width:20px; text-align:right;">' + Math.round(tot[k] || 0) + '</span></div>'; };
+        nuHtml += '<div style="display:flex; align-items:center; gap:10px; margin-top:10px;"><svg width="58" height="58" viewBox="0 0 58 58" style="flex:none; overflow:visible;"><defs><linearGradient id="nrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient></defs>'
+          + '<circle cx="29" cy="29" r="' + R + '" fill="none" stroke="#ffffff12" stroke-width="7"/>'
+          + (pk > 0 ? '<circle cx="29" cy="29" r="' + R + '" fill="none" stroke="url(#nrg)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (pk * C).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 29 29)" style="filter:drop-shadow(0 0 5px #ff7a4566);"/>' : '') + '</svg>'
+          + '<div style="min-width:0;"><div class="it" data-cnt="' + Math.round(tot.kcal) + '" style="font-size:1.2rem; line-height:1;">' + bNum(tot.kcal) + '</div>'
+          + '<div style="font-size:0.54rem; color:var(--text-dim); font-weight:800; margin-top:3px; white-space:nowrap;">' + (g.kcal > 0 ? 'DE ' + bNum(g.kcal) + ' ' : '') + 'KCAL</div></div></div>'
+          + '<div style="margin-top:auto; padding-top:6px;">' + bar('p', 'P', 'var(--red)') + bar('c', 'H', 'var(--orange)') + bar('f', 'G', 'var(--yellow)') + '</div>';
       } catch (e) { nuHtml += '<div style="color:var(--text-dim); font-size:0.8rem; margin-top:10px;">Sin plan todavía</div>'; }
       // Pasos (hoy)
       let stHtml = '<div class="lbl">Pasos</div>';
@@ -12897,17 +12996,6 @@ function openEditHistorySetModal(type, idx) {
     }
     // Animaciones al mostrar Inicio: pasos (luces + número), kcal (aro + número); el peso se dibuja con CSS.
     // ---------- Shaker de kcal (Inicio): se llena y el líquido queda a nivel al inclinar el móvil ----------
-    // Aros concéntricos de nutrición (K2): kcal fuera, luego proteína (rojo), hidratos (naranja) y grasa (amarillo)
-    function nuRingsSVG(tot, g) {
-      const S = 80, c = S / 2, rows = [['kcal', 35, 7, 'url(#nrg)'], ['p', 26, 5, 'var(--red)'], ['c', 19.5, 5, 'var(--orange)'], ['f', 13, 5, 'var(--yellow)']];
-      let out = '<svg width="' + S + '" height="' + S + '" viewBox="0 0 ' + S + ' ' + S + '" style="flex:none; overflow:visible;"><defs><linearGradient id="nrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient></defs>';
-      rows.forEach(([k, r, w, col]) => {
-        const C = 2 * Math.PI * r, pr = g[k] > 0 ? Math.min(1, (tot[k] || 0) / g[k]) : 0;
-        out += '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="#ffffff10" stroke-width="' + w + '"/>';
-        if (pr > 0) out += '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" style="stroke:' + col + '; filter:drop-shadow(0 0 4px #ff7a4555);" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + (pr * C).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 ' + c + ' ' + c + ')"/>';
-      });
-      return out + '</svg>';
-    }
     function homeAnimate(el) {
       const sg = document.getElementById('hm-steps-g');
       if (sg) { const v = +sg.dataset.v, g = +sg.dataset.g; animRun(1600, e => { if (!sg.isConnected) throw 0; sg.innerHTML = gaugeBlock(Math.round(v * e), g, 1); }); }
