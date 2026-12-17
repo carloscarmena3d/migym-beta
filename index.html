@@ -758,6 +758,8 @@
     @keyframes gPop { 50% { transform: scale(1.1); } }
     .hm-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hmDraw 1.4s .15s cubic-bezier(.3,.7,.3,1) forwards; }
     @keyframes hmDraw { to { stroke-dashoffset: 0; } }
+    .hm-tip { opacity: 0; transform: scale(.3); animation: hmTip .45s 1.35s cubic-bezier(.3,1.6,.5,1) forwards; }
+    @keyframes hmTip { to { opacity: 1; transform: scale(1); } }
     .hm-fade { opacity: 0; animation: hmFade .9s .6s ease forwards; }
     @keyframes hmFade { to { opacity: 1; } }
     .nu-grp-h { display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px solid var(--card-border); cursor:pointer; }
@@ -1968,7 +1970,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 21</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 22</p>
     </div>
   </div>
 
@@ -12759,11 +12761,25 @@ function openEditHistorySetModal(type, idx) {
     }
     function bSpark(d, w, h) {
       if (d.length < 2) return '';
-      const mx = Math.max.apply(null, d), mn = Math.min.apply(null, d);
-      const pts = d.map((v, i) => [i * w / (d.length - 1), h - 4 - (v - mn) / ((mx - mn) || 1) * (h - 8)]);
-      const l = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-      return '<svg width="100%" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none"><defs><linearGradient id="hms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5b" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a5b" stop-opacity="0"/></linearGradient></defs>'
-        + '<path class="hm-fade" d="' + l + ' L' + w + ' ' + h + ' L0 ' + h + 'Z" fill="url(#hms)"/><path class="hm-draw" pathLength="1" d="' + l + '" fill="none" stroke="#ff8a5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+      // Línea suave del peso que termina en punta de flecha (como el icono de Progreso)
+      const mx = Math.max.apply(null, d), mn = Math.min.apply(null, d), padR = 10, padT = 9, padB = 6;
+      const pts = d.map((v, i) => [2 + i * (w - padR - 2) / (d.length - 1), padT + (1 - (v - mn) / ((mx - mn) || 1)) * (h - padT - padB)]);
+      let l = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+        const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+        l += ' C' + c1[0].toFixed(1) + ' ' + c1[1].toFixed(1) + ' ' + c2[0].toFixed(1) + ' ' + c2[1].toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+      }
+      const e = pts[pts.length - 1], q = pts[pts.length - 2];
+      const ang = Math.atan2(e[1] - q[1], e[0] - q[0]), L = 8, sp = 0.62;
+      const a1 = [e[0] - L * Math.cos(ang - sp), e[1] - L * Math.sin(ang - sp)], a2 = [e[0] - L * Math.cos(ang + sp), e[1] - L * Math.sin(ang + sp)];
+      const head = 'M' + a1[0].toFixed(1) + ' ' + a1[1].toFixed(1) + ' L' + e[0].toFixed(1) + ' ' + e[1].toFixed(1) + ' L' + a2[0].toFixed(1) + ' ' + a2[1].toFixed(1);
+      return '<svg width="100%" viewBox="0 0 ' + w + ' ' + h + '" style="display:block; overflow:visible;"><defs>'
+        + '<linearGradient id="hms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5b" stop-opacity=".28"/><stop offset="1" stop-color="#ff8a5b" stop-opacity="0"/></linearGradient>'
+        + '<linearGradient id="hml" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8a5b" stop-opacity=".25"/><stop offset=".55" stop-color="#ff8a5b" stop-opacity=".8"/><stop offset="1" stop-color="#ffb07a"/></linearGradient></defs>'
+        + '<path class="hm-fade" d="' + l + ' L' + e[0].toFixed(1) + ' ' + h + ' L' + pts[0][0].toFixed(1) + ' ' + h + 'Z" fill="url(#hms)"/>'
+        + '<path class="hm-draw" pathLength="1" d="' + l + '" fill="none" stroke="url(#hml)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+        + '<path class="hm-tip" d="' + head + '" fill="none" stroke="#ffb07a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px #ff7a45aa); transform-origin:' + e[0].toFixed(1) + 'px ' + e[1].toFixed(1) + 'px;"/></svg>';
     }
     function homeNextDay(routine) {
       const days = routine.days || [];
@@ -12844,7 +12860,7 @@ function openEditHistorySetModal(type, idx) {
         const diff = prev ? Math.round((last.w - prev.w) * 10) / 10 : null;
         wHtml += '<div style="display:flex; align-items:baseline; gap:4px; margin-top:12px;"><span class="it hm-big">' + String(last.w).replace('.', ',') + '</span><span style="font-size:0.75rem; color:var(--text-dim); font-weight:800;">KG</span></div>'
           + '<div style="font-size:0.72rem; color:var(--text-dim); margin:4px 0 6px;">' + (diff !== null ? (diff > 0 ? '+' : '') + String(diff).replace('.', ',') + ' kg desde el anterior' : 'Primer registro') + '</div>'
-          + '<div style="margin-top:auto;">' + bSpark(bw.slice(-12).map(e => e.w), 140, 34) + '</div>';
+          + '<div style="margin-top:auto;">' + bSpark(bw.slice(-12).map(e => e.w), 140, 44) + '</div>';
       } else wHtml += '<div style="color:var(--text-dim); font-size:0.8rem; margin-top:12px;">Sin registros</div>';
       // Fase
       let fHtml = '<div class="lbl">Fase</div>';
