@@ -1937,7 +1937,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 17</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 18</p>
     </div>
   </div>
 
@@ -6161,6 +6161,7 @@
       let kcal = pick('energy-kcal_100g'); if (kcal == null) { const kj = pick('energy_100g'); kcal = kj != null ? kj / 4.184 : null; }
       const pr = pick('proteins_100g'), c = pick('carbohydrates_100g'), f = pick('fat_100g');
       const name = (p.product_name_es || p.product_name || '').trim();
+      if (Array.isArray(p.brands)) p = Object.assign({}, p, { brands: p.brands.map(x => String(x).replace(/^[a-z]{2}:/, '')).map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(',') });
       if (!name || (kcal == null && pr == null && c == null && f == null)) return null;
       const r1x = v => Math.round((v || 0) * 10) / 10;
       const o = { name, brand: p.brands ? String(p.brands).split(',')[0].trim() : '', kcal: r1x(kcal != null ? kcal : (pr || 0) * 4 + (c || 0) * 4 + (f || 0) * 9), p: r1x(pr), c: r1x(c), f: r1x(f), bc: String(p.code || '') };
@@ -6181,8 +6182,9 @@
       if (Date.now() - nuOffLast < 4000) { nuOffStatus('Espera unos segundos entre búsquedas.'); return; }
       nuOffLast = Date.now(); nuOffStatus('Buscando…'); document.getElementById('nu-off-list').innerHTML = '';
       try {
-        const j = await nuOffFetch(NU_OFF + '/cgi/search.pl?search_terms=' + encodeURIComponent(q) + '&search_simple=1&action=process&json=1&page_size=24&lc=es&app_name=MiGymApp&fields=code,product_name,product_name_es,brands,nutriments');
-        const l = (j.products || []).map(nuOffConv).filter(Boolean);
+        // El buscador antiguo (cgi/search.pl) ahora exige cuenta; se usa el nuevo buscador oficial.
+        const j = await nuOffFetch('https://search.openfoodfacts.org/search?q=' + encodeURIComponent(q) + '&page_size=40&langs=es&fields=code,product_name,product_name_es,brands,nutriments');
+        const l = (j.hits || []).map(nuOffConv).filter(Boolean).slice(0, 24);
         nuOffStatus(l.length ? 'Toca uno para revisarlo y guardarlo.' : 'No se encontró nada con datos nutricionales. Prueba otro nombre o créalo a mano.');
         nuOffShow(l);
       } catch (e) { nuOffStatus('No se pudo buscar (¿sin internet o servicio saturado?). Inténtalo de nuevo en un rato.'); }
