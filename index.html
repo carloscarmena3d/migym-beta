@@ -12846,10 +12846,10 @@ function openEditHistorySetModal(type, idx) {
         const n = nuEnsure(), v = nuDayView(todayISO()), t = v.t, g = n.goals[t] || {}, tot = v.any ? v.eaten : nuDayTotals(t);
         const p = g.kcal > 0 ? tot.kcal / g.kcal : 0;
         const left = g.kcal > 0 ? g.kcal - tot.kcal : 0;
-        nuHtml += '<div style="flex:1; display:flex; align-items:center; gap:12px; margin-top:6px;">' + shakerSVG(p)
+        nuHtml += '<div style="flex:1; display:flex; align-items:center; gap:8px; margin-top:6px;">' + shakerSVG(p)
           + '<div style="min-width:0;"><div class="it" data-cnt="' + Math.round(tot.kcal) + '" style="font-size:1.35rem; line-height:1;">' + bNum(tot.kcal) + '</div>'
-          + '<div style="font-size:0.58rem; color:var(--text-dim); font-weight:800; margin-top:3px;">' + (g.kcal > 0 ? 'DE ' + bNum(g.kcal) + ' ' : '') + 'KCAL</div>'
-          + '<div style="font-size:0.62rem; color:var(--accent); font-weight:800; margin-top:8px;">' + (g.kcal > 0 ? (left > 50 ? 'QUEDAN ' + bNum(left) : '¡COMPLETO!') : '') + '</div>'
+          + '<div style="font-size:0.58rem; color:var(--text-dim); font-weight:800; margin-top:3px; white-space:nowrap;">' + (g.kcal > 0 ? 'DE ' + bNum(g.kcal) + ' ' : '') + 'KCAL</div>'
+          + '<div style="font-size:0.62rem; color:var(--accent); font-weight:800; margin-top:8px; white-space:nowrap;">' + (g.kcal > 0 ? (left > 50 ? 'QUEDAN ' + bNum(left) : '¡COMPLETO!') : '') + '</div>'
           + '<div style="font-size:0.62rem; color:var(--text-dim); margin-top:2px;">' + (v.any ? 'comido' : 'plan') + '</div></div></div>';
       } catch (e) { nuHtml += '<div style="color:var(--text-dim); font-size:0.8rem; margin-top:10px;">Sin plan todavía</div>'; }
       // Pasos (hoy)
@@ -12911,7 +12911,7 @@ function openEditHistorySetModal(type, idx) {
     function shakerSVG(p, vk) {
       const f = Math.max(0, Math.min(1, p || 0)), V = SHK_VARIANTS[vk || shkVariant] || SHK_VARIANTS.a;
       const id = 'shk' + Math.random().toString(36).slice(2, 7);
-      return '<svg class="hm-shaker" data-f="' + f.toFixed(3) + '" data-top="' + V.top + '" data-bot="' + V.bot + '" data-cx="' + V.cx + '" data-id="' + id + '" width="70" height="83" viewBox="' + V.vb + '" style="flex:none; overflow:visible;"><defs>'
+      return '<svg class="hm-shaker" data-f="' + f.toFixed(3) + '" data-top="' + V.top + '" data-bot="' + V.bot + '" data-cx="' + V.cx + '" data-id="' + id + '" width="62" height="74" viewBox="' + V.vb + '" style="flex:none; overflow:visible;"><defs>'
         + '<clipPath id="' + id + 'c"><path d="' + V.body + '"/></clipPath>'
         + '<linearGradient id="' + id + 'l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient>'
         + '<linearGradient id="' + id + 's" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset=".6" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity=".18"/></linearGradient></defs>'
