@@ -1983,7 +1983,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 34</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 35</p>
     </div>
   </div>
 
@@ -13108,7 +13108,7 @@ function openEditHistorySetModal(type, idx) {
       } else wHtml += '<div style="color:var(--text-dim); font-size:0.8rem; margin-top:12px;">Sin registros</div>';
       // Fase: flecha en la esquina del bloque de peso (toca para cambiar la fase)
       const ph = getCurrentPhase(), pinfo = ph ? PHASE_INFO[ph.type] : null;
-      const phArrow = '<span onclick="event.stopPropagation(); openPhaseModal();" aria-label="Fase" style="color:' + (pinfo ? pinfo.color : 'var(--text-dim)') + '; ' + (pinfo ? 'filter:drop-shadow(0 0 6px ' + pinfo.color + ');' : 'opacity:.5;') + ' display:inline-flex; padding:2px; margin:-4px -4px 0 0;">' + bIcon(ph && ph.type === 'deficit' ? 'down' : 'up', 24, 2.4) + '</span>';
+      const phArrow = '<span onclick="event.stopPropagation(); openPhaseModal();" aria-label="Fase" style="color:' + (pinfo ? pinfo.color : 'var(--text-dim)') + '; ' + (pinfo ? 'filter:drop-shadow(0 0 6px ' + pinfo.color + ');' : 'opacity:.5;') + ' display:inline-flex; align-items:center; gap:5px; padding:2px; margin:-4px -4px 0 0;">' + (pinfo ? '<span class="it" style="font-size:0.8rem; line-height:1; color:' + pinfo.color + ';">' + pinfo.label + '</span>' : '') + bIcon(ph && ph.type === 'deficit' ? 'down' : 'up', 22, 2.4) + '</span>';
       wHtml = wHtml.replace('<div class="lbl">Peso</div>', '<div style="display:flex; justify-content:space-between; align-items:flex-start;"><div class="lbl">Peso</div>' + phArrow + '</div>');
       // Agua
       let aHtml = '<div class="lbl">Agua</div>';
