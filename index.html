@@ -1993,7 +1993,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 39</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 40</p>
     </div>
   </div>
 
@@ -5259,7 +5259,7 @@
       if (gc) gc.innerHTML = [6000, 8000, 10000, 12000].map(g => `<button class="chart-tab-btn ${goal === g ? 'active' : ''}" onclick="stepsSetGoal(${g})" style="flex:1; padding:8px 0;">${fmt(g)}</button>`).join('');
       // anillo de hoy
       const td = byDay[today] || 0, col = stepsColor(td, goal), pct = Math.min(1, td / goal), R = 62, C = 2 * Math.PI * R;
-      { const sr = document.getElementById('steps-ring'); if (stepsAnimNext) { stepsAnimNext = false; gaugeSweep(sr, td, goal, 1.55, true, 2000); } else sr.innerHTML = gaugeBlock(td, goal, 1.55, true); }
+      { const sr = document.getElementById('steps-ring'); if (stepsAnimNext) { stepsAnimNext = false; gaugeSweep(sr, td, goal, 1.55, true, 3600); } else sr.innerHTML = gaugeBlock(td, goal, 1.55, true); }
       document.getElementById('steps-ring-txt').textContent = byDay[today] == null ? 'Aún no han llegado los pasos de hoy' : (td >= goal ? '¡Objetivo cumplido!' : 'Te faltan ' + fmt(goal - td) + ' pasos');
       // racha: días seguidos cumpliendo el objetivo (hoy cuenta si ya lo cumple)
       let streak = 0; for (let i = byDay[today] >= goal ? 0 : 1; i < 400; i++) { const s = byDay[dayOff(i)]; if (s != null && s >= goal) streak++; else break; }
@@ -12995,13 +12995,14 @@ function openEditHistorySetModal(type, idx) {
     // Indicador de pasos «Deportivo» (arco de luces). k = escala (1 = 140 px de ancho).
     function gaugeSVG(p, k, sweep) {
       const N = 26, a0 = Math.PI * 7 / 6, span = Math.PI * 4 / 3, cx = 70, cy = 66, r1 = 50, r2 = 62, done = p >= 1 && !sweep, pp = Math.min(1, Math.max(0, p));
-      const lerp = t => { const a = [255, 106, 61], b = [255, 176, 122]; return 'rgb(' + a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',') + ')'; };
+      // Luces en degradado: rojo (0 pasos) → naranja de la app (meta cumplida)
+      const lerp = t => { const a = [255, 93, 115], b = [255, 150, 85]; return 'rgb(' + a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',') + ')'; };
       let seg = '';
       for (let i = 0; i < N; i++) {
         const a = a0 - (i + 0.5) / N * span, lit = (i + 1) / N <= pp + 1e-6 || (i === 0 && pp > 0.01), tip = lit && !done && (i + 2) / N > pp;
         const x1 = cx + r1 * Math.cos(a), y1 = cy - r1 * Math.sin(a), x2 = cx + r2 * Math.cos(a), y2 = cy - r2 * Math.sin(a);
         seg += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + (lit ? lerp(i / N) : '#ffffff17') + '" stroke-width="4.2" stroke-linecap="round"'
-          + (lit ? ' class="' + (tip ? 'g-tip' : done ? 'g-wave' : '') + '" style="filter:drop-shadow(0 0 ' + (tip ? 7 : 3) + 'px #ff7a45);' + (done ? 'animation-delay:' + (i * 0.07).toFixed(2) + 's;' : '') + '"' : '') + '/>';
+          + (lit ? ' class="' + (tip ? 'g-tip' : done ? 'g-wave' : '') + '" style="filter:drop-shadow(0 0 ' + (tip ? 7 : 3) + 'px ' + lerp(i / N) + ');' + (done ? 'animation-delay:' + (i * 0.07).toFixed(2) + 's;' : '') + '"' : '') + '/>';
       }
       return '<svg width="' + 140 * k + '" height="' + 112 * k + '" viewBox="0 0 140 112" style="overflow:visible; display:block;">' + seg + '</svg>';
     }
@@ -13014,13 +13015,15 @@ function openEditHistorySetModal(type, idx) {
     // Barrido tipo cuentarrevoluciones: las luces suben hasta el máximo y bajan hasta los pasos reales;
     // el número cuenta a la vez desde 0 hasta los pasos.
     function gaugeSweep(el, v, goal, k, big, ms) {
-      const pr = Math.min(1, goal > 0 ? v / goal : 0), up = 0.4, t0 = performance.now();
+      // Fases: sube al máximo, baja a 0 y luego carga hasta los pasos (el número cuenta en la última)
+      const pr = Math.min(1, goal > 0 ? v / goal : 0), a = 0.3, b = 0.58, t0 = performance.now();
       const io = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, out = x => 1 - Math.pow(1 - x, 3);
       const step = now => {
         if (!el.isConnected) return;
         const x = Math.min(1, (now - t0) / ms);
-        const ps = x < up ? io(x / up) : 1 - (1 - pr) * out((x - up) / (1 - up));
-        el.innerHTML = x < 1 ? gaugeBlock(Math.round(v * out(x)), goal, k, big, ps) : gaugeBlock(v, goal, k, big);
+        const x3 = x < b ? 0 : (x - b) / (1 - b);
+        const ps = x < a ? io(x / a) : x < b ? 1 - io((x - a) / (b - a)) : pr * out(x3);
+        el.innerHTML = x < 1 ? gaugeBlock(Math.round(v * out(x3)), goal, k, big, ps) : gaugeBlock(v, goal, k, big);
         if (x < 1) requestAnimationFrame(step);
       };
       step(t0);
@@ -13194,7 +13197,7 @@ function openEditHistorySetModal(type, idx) {
       } catch (e) {}
       nuWaterStart(el.querySelector('.hm-glass'));
       const sg = document.getElementById('hm-steps-g');
-      if (sg) gaugeSweep(sg, +sg.dataset.v, +sg.dataset.g, 1, false, 1900);
+      if (sg) gaugeSweep(sg, +sg.dataset.v, +sg.dataset.g, 1, false, 3600);
       el.querySelectorAll('[data-cnt]').forEach(n => { const to = +n.dataset.cnt; animRun(1400, e => { if (!n.isConnected) throw 0; n.textContent = bNum(to * e); }); });
       el.querySelectorAll('.hm-tile svg circle[stroke-dasharray]').forEach(c => {
         const fin = c.getAttribute('stroke-dasharray'), parts = fin.split(' '); if (parts.length < 2) return;
