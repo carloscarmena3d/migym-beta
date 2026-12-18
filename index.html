@@ -670,11 +670,21 @@
     body.has-nav #app-toast { bottom: 110px; }
 
     /* Inicio */
-    #view-home .hm-head { display: flex; justify-content: space-between; align-items: flex-start; margin: 6px 0 16px; }
+    #view-home .hm-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 14px; }
+    #view-home .hm-date { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+    #view-home .hm-cal { color: var(--accent); display: inline-flex; }
+    #view-home .hm-day { font-size: 1.9rem; line-height: 1; margin: 0; }
+    #view-home .hm-hero { padding: 16px; margin-bottom: 12px; }
+    #view-home .hm-hero .hm-week { margin-top: 16px; }
+    #view-home .hm-hero .btn { margin-top: 14px !important; margin-bottom: 0; }
+    .hm-week span.done { --dc: var(--accent); background: linear-gradient(135deg, color-mix(in srgb, var(--dc) 80%, #000), var(--dc) 45%, color-mix(in srgb, var(--dc) 65%, #fff)) !important; color: #1a0d06 !important; box-shadow: 0 0 12px color-mix(in srgb, var(--dc) 45%, transparent) !important; }
+    .hm-ia-ic { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; background: #ffffff0c; color: var(--text-dim); box-shadow: inset 0 0 0 1px #ffffff1a; transition: background .5s, color .5s, box-shadow .5s; }
+    .hm-ia-ic.on { background: var(--ag); color: #1a0d06; box-shadow: 0 0 16px #ff7a4555; animation: iaPop .6s cubic-bezier(.3,1.6,.5,1); }
+    @keyframes iaPop { 0% { transform: scale(.7) rotate(-12deg); } 100% { transform: none; } }
     #view-home .hm-title { font-size: 2.1rem; line-height: .95; margin-top: 4px; }
     .hm-ibtn { width: 42px; height: 42px; border-radius: 50%; border: none; color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .hm-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
-    .hm-tile { padding: 14px; margin: 0; cursor: pointer; min-height: 150px; display: flex; flex-direction: column; }
+    .hm-tile { padding: 14px; margin: 0; cursor: pointer; aspect-ratio: 1 / 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
     .hm-tile:active, .hm-click:active { transform: scale(0.98); }
     .hm-big { font-size: 1.7rem; }
     .hm-bar { height: 7px; border-radius: 7px; background: #ffffff14; overflow: hidden; }
@@ -890,11 +900,11 @@
     /* ===== Ronda 4 ===== */
     /* Círculos de elegir (técnica, estado de hoy): borde en degradado como los bloques; al pulsar se rellenan */
     .tech-dot-btn.dot-grey { --c: #8d99ae; } .tech-dot-btn.dot-green { --c: var(--green); } .tech-dot-btn.dot-yellow { --c: var(--yellow); } .tech-dot-btn.dot-red { --c: var(--red); }
-    .tech-dot-btn, .dc-dot { position: relative; border: none !important; opacity: 1 !important; background: color-mix(in srgb, var(--c) 9%, transparent) !important; box-shadow: none; }
-    .tech-dot-btn::after, .dc-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; padding: 2.5px; pointer-events: none;
-      background: linear-gradient(140deg, color-mix(in srgb, var(--c) 95%, transparent), color-mix(in srgb, var(--c) 30%, transparent) 35%, #ffffff1a 60%, #ffffff0d);
+    .tech-dot-btn, .dc-dot { position: relative; border: none !important; opacity: 1 !important; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, transparent), #ffffff05) !important; box-shadow: none; }
+    .tech-dot-btn::after, .dc-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; padding: 1.2px; pointer-events: none;
+      background: linear-gradient(140deg, color-mix(in srgb, var(--c) 90%, transparent), color-mix(in srgb, var(--c) 35%, transparent) 30%, #ffffff1c 58%, #ffffff10);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-    .tech-dot-btn.selected, .dc-dot.selected { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 80%, #000), var(--c) 45%, color-mix(in srgb, var(--c) 65%, #fff)) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent) !important; }
+    .tech-dot-btn.selected, .dc-dot.selected { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 80%, #000), var(--c) 45%, color-mix(in srgb, var(--c) 65%, #fff)) !important; box-shadow: 0 0 10px color-mix(in srgb, var(--c) 32%, transparent) !important; }
     .tech-dot-btn.selected::after, .dc-dot.selected::after { content: none; }
     /* Bolitas de color con degradado (calendario, resúmenes, colores de día) */
     .gdot { background: linear-gradient(135deg, color-mix(in srgb, var(--dg) 80%, #000), var(--dg) 45%, color-mix(in srgb, var(--dg) 65%, #fff)) !important; box-shadow: 0 0 10px color-mix(in srgb, var(--dg) 45%, transparent); }
@@ -912,8 +922,6 @@
     /* Día de entreno: grupo como título y sus ejercicios dentro */
     .grp-h .grp-t { font-size: 0.9rem; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 1px; display: inline-flex; align-items: center; gap: 9px; }
     .grp-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: linear-gradient(135deg, color-mix(in srgb, var(--gc) 80%, #000), var(--gc) 45%, color-mix(in srgb, var(--gc) 65%, #fff)); box-shadow: 0 0 8px var(--gc); }
-    #exercises-list .ex-drag-card { margin-left: 18px; }
-    #exercises-list .ex-drag-card::before { content: ""; position: absolute; left: -13px; top: -8px; bottom: -8px; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--gc, #ffffff) 45%, transparent); }
     /* ===== Ronda 3 ===== */
     .done-chk { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--ag); align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 10px rgba(255,138,91,0.35); margin-left: 6px; }
     .done-chk svg { width: 13px; height: 13px; }
@@ -1972,6 +1980,8 @@
       <div class="set-row">
         <div style="display:flex; justify-content:space-between; align-items:center; font-weight:bold; font-size:0.95rem;"><span>Brillo del fondo</span><span id="fx-b-val" style="color:var(--accent);">65%</span></div>
         <input type="range" class="fx-range" id="fx-b-range" min="0" max="100" step="5" value="65" oninput="fxSetBright(this.value)">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-weight:bold; font-size:0.95rem; margin-top:14px;"><span>Velocidad de la animación</span><span id="fx-v-val" style="color:var(--accent);">100%</span></div>
+        <input type="range" class="fx-range" id="fx-v-range" min="25" max="300" step="25" value="100" oninput="fxSetSpeed(this.value)">
         <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:bold; color:#fff; font-size:0.95rem; margin:14px 0 0;">
           <span>Fondo animado</span>
           <input type="checkbox" id="chk-fx-anim" onchange="fxSetAnim(this.checked)" style="width:20px; height:20px; accent-color:var(--accent); cursor:pointer;">
@@ -1983,7 +1993,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 35</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 36</p>
     </div>
   </div>
 
@@ -12875,7 +12885,7 @@ function openEditHistorySetModal(type, idx) {
     function bIcon(n, s, sw) { return '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round">' + BI[n] + '</svg>'; }
 
     // ---------- Fondo animado ----------
-    function fxGet() { let s = null; try { s = JSON.parse(localStorage.getItem('gym_fx') || 'null'); } catch (e) {} s = s || {}; return { b: (typeof s.b === 'number') ? s.b : 65, anim: s.anim !== false }; }
+    function fxGet() { let s = null; try { s = JSON.parse(localStorage.getItem('gym_fx') || 'null'); } catch (e) {} s = s || {}; return { b: (typeof s.b === 'number') ? s.b : 65, anim: s.anim !== false, v: (typeof s.v === 'number' && s.v >= 25 && s.v <= 300) ? s.v : 100 }; }
     function fxSave(s) { try { localStorage.setItem('gym_fx', JSON.stringify(s)); } catch (e) {} }
     let fxTimer = null, fxH = 0, fxW = 0;
     // El fondo tiene un tamaño fijo (el de la pantalla entera) y nunca se encoge: así no se mueve
@@ -12913,14 +12923,20 @@ function openEditHistorySetModal(type, idx) {
       document.documentElement.style.setProperty('--fxb', (s.b / 100).toFixed(2));
       document.body.classList.toggle('fx-still', !s.anim);
       // Todas las manchas usan la hora real: el movimiento sigue donde iba al cambiar de pantalla o reabrir
-      const now = Date.now() / 1000;
-      document.querySelectorAll('#fx .b').forEach(b => { const d = parseFloat(getComputedStyle(b).animationDuration) || 40; b.style.animationDelay = (-(now % d)).toFixed(2) + 's'; });
+      // Velocidad: el reloj del fondo corre más o menos deprisa (v = 100 es la normal)
+      const k = s.v / 100, now = Date.now() / 1000 * k;
+      document.querySelectorAll('#fx .b').forEach(b => {
+        if (!b.dataset.d0) b.dataset.d0 = parseFloat(getComputedStyle(b).animationDuration) || 40;
+        const d0 = +b.dataset.d0, d = d0 / k;
+        b.style.animationDuration = d.toFixed(2) + 's'; b.style.animationDelay = (-((Date.now() / 1000) % d)).toFixed(2) + 's';
+      });
       clearTimeout(fxTimer);
-      const loop = () => { if (!document.hidden) fxDraw(Date.now() / 1000); if (fxGet().anim) fxTimer = setTimeout(loop, 90); };
+      const loop = () => { if (!document.hidden) fxDraw(Date.now() / 1000 * k); if (fxGet().anim) fxTimer = setTimeout(loop, 90); };
       loop();
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) fxApply(); });
-    window.addEventListener('resize', () => { if (fxSize()) fxDraw(Date.now() / 1000); });
+    window.addEventListener('resize', () => { if (fxSize()) fxDraw(Date.now() / 1000 * fxGet().v / 100); });
+    function fxSetSpeed(v) { const s = fxGet(); s.v = Math.max(25, Math.min(300, +v)); fxSave(s); const l = document.getElementById('fx-v-val'); if (l) l.textContent = s.v + '%'; fxApply(); }
     function fxSetBright(v) { const s = fxGet(); s.b = Math.max(0, Math.min(100, +v)); fxSave(s); document.documentElement.style.setProperty('--fxb', (s.b / 100).toFixed(2)); const l = document.getElementById('fx-b-val'); if (l) l.textContent = s.b + '%'; }
     function fxSetAnim(on) { const s = fxGet(); s.anim = !!on; fxSave(s); fxApply(); }
 
@@ -13041,9 +13057,8 @@ function openEditHistorySetModal(type, idx) {
       const now = new Date(), today = todayISO();
       let fecha = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' }).replace(/\./g, '').replace(',', '');
       const nombre = (db.settings && db.settings.userName) || 'Carlos';
-      let h = '<div class="hm-head"><div><div class="lbl">' + fecha + ' <span class="beta-tag">PRUEBA</span></div><h1 class="hm-title">Hola, ' + nombre + '</h1></div>'
-        + '<div style="display:flex; gap:8px;"><button class="hm-ibtn glass" onclick="homeCalendar()" aria-label="Calendario">' + bIcon('cal', 20) + '</button>'
-        + '<button class="hm-ibtn glass" onclick="openAppSettingsModal()" aria-label="Ajustes">' + bIcon('gear', 20) + '</button></div></div>';
+      let h = '<div class="hm-head"><div style="min-width:0;"><div class="lbl hm-date" onclick="homeCalendar()">' + fecha + '<span class="hm-cal">' + bIcon('cal', 14) + '</span><span class="beta-tag">PRUEBA</span></div><h1 class="hm-title">Hola, ' + nombre + '</h1></div>'
+        + '<button class="hm-ibtn glass" onclick="openAppSettingsModal()" aria-label="Ajustes">' + bIcon('gear', 20) + '</button></div>';
 
       // Hoy toca
       const routine = (db.routines || []).find(r => r.isActive) || (db.routines || [])[0];
@@ -13052,28 +13067,32 @@ function openEditHistorySetModal(type, idx) {
       const weekDays = [];
       for (let i = 0; i < 7; i++) { const d = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i); weekDays.push(todayISO(d)); }
       const trained = new Set(list.filter(g => g.date >= weekDays[0] && g.date <= weekDays[6]).map(g => g.date));
+      // Color de cada día entrenado = color del día de la rutina que se hizo
+      const dayCol = {};
+      list.filter(g => g.date >= weekDays[0] && g.date <= weekDays[6]).forEach(g => {
+        if (dayCol[g.date]) return;
+        const r = (db.routines || []).find(x => String(x.id) === String(g.routineId)), d = r && (r.days || []).find(x => String(x.id) === String(g.dayId));
+        dayCol[g.date] = (d && d.color) || 'var(--accent)';
+      });
       const goalN = routine && routine.days ? routine.days.length : 0;
       let hoy = '';
       const live = session && getSessionLogsCount() > 0;
       if (live) {
-        hoy = '<div class="lbl" style="color:var(--accent);">Entreno en marcha</div><div class="it" style="font-size:1.9rem; margin:6px 0 4px;">' + (session.routineName || 'Entreno') + '</div>'
-          + '<div style="font-size:0.8rem; color:var(--text-dim);">' + getSessionLogsCount() + ' series hechas</div>'
+        hoy = '<div class="lbl" style="color:var(--accent);">Entreno en marcha · ' + getSessionLogsCount() + ' series</div><div class="it hm-day">' + (session.routineName || 'Entreno') + '</div>'
           + weekHtml() + '<button class="btn" style="margin-top:14px; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="homeContinue()">' + bIcon('play', 16) + ' Continuar entreno</button>';
       } else if (routine) {
         const day = homeNextDay(routine);
         if (day) {
-          hoy = '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px;"><div class="lbl">Hoy toca</div><span style="font-size:0.68rem; color:var(--text-dim); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (routine.name || '') + '</span></div>'
-            + '<div class="it" style="font-size:1.9rem; margin:8px 0 0; display:flex; align-items:center; gap:10px;"><span style="width:10px; height:10px; border-radius:50%; background:' + (day.color || 'var(--accent)') + '; flex:none;"></span>' + day.name + '</div>'
+          hoy = '<div class="it hm-day" style="display:flex; align-items:center; gap:10px;"><span style="width:10px; height:10px; border-radius:50%; background:' + (day.color || 'var(--accent)') + '; flex:none;"></span>' + day.name + '</div>'
                         + weekHtml() + '<button class="btn" style="margin-top:14px; display:flex; align-items:center; justify-content:center; gap:8px;" onclick="homeStart(' + routine.id + ',' + day.id + ')">' + bIcon('play', 16) + ' Empezar entreno</button>';
         }
       }
       if (!hoy) hoy = '<div class="lbl">Hoy toca</div><div style="color:var(--text-dim); margin:10px 0;">Aún no tienes rutina activa.</div><button class="btn btn-secondary" onclick="navGo(\'gym\')">Ir a Gimnasio</button>';
       function weekHtml() {
         const L = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-        return '<div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:14px;"><span class="lbl">Esta semana</span><span style="font-size:0.75rem; color:var(--text-dim); font-weight:700;">' + trained.size + (goalN ? ' de ' + goalN : '') + ' entrenos</span></div>'
-          + '<div class="hm-week">' + weekDays.map((iso, i) => '<div' + (trained.has(iso) ? ' onclick="hmOpenDay(\'' + iso + '\')" style="cursor:pointer;"' : '') + '>' + L[i] + '<span class="' + (trained.has(iso) ? 'done' : '') + (iso === today ? ' today' : '') + '">' + parseInt(iso.slice(8)) + '</span></div>').join('') + '</div>';
+        return '<div class="hm-week">' + weekDays.map((iso, i) => '<div' + (trained.has(iso) ? ' onclick="hmOpenDay(\'' + iso + '\')" style="cursor:pointer;"' : '') + '>' + L[i] + '<span class="' + (trained.has(iso) ? 'done' : '') + (iso === today ? ' today' : '') + '"' + (trained.has(iso) ? ' style="--dc:' + dayCol[iso] + ';"' : '') + '>' + parseInt(iso.slice(8)) + '</span></div>').join('') + '</div>';
       }
-      h += '<div class="card" style="padding:16px 16px 18px; margin-bottom:12px;">' + hoy + '</div>';
+      h += '<div class="card hm-hero">' + hoy + '</div>';
 
       // Nutrición (plan del día)
       let nuHtml = '<div class="lbl">Nutrición</div>';
@@ -13127,7 +13146,7 @@ function openEditHistorySetModal(type, idx) {
         + '<div class="card hm-tile" onclick="navGo(\'prog\')">' + wHtml + '</div></div>';
 
       h += '<div class="card hm-click" style="display:flex; align-items:center; gap:14px; cursor:pointer; padding:14px 16px;" onclick="openReport()">'
-        + '<div style="width:44px; height:44px; border-radius:14px; background:var(--ag); color:#1a0d06; display:flex; align-items:center; justify-content:center; flex:none; box-shadow:0 0 16px #ff7a4555;">' + bIcon('spark', 22) + '</div>'
+        + '<div class="hm-ia-ic">' + bIcon('spark', 22) + '</div>'
         + '<div style="flex:1;"><div class="it" style="font-size:1.05rem;">Entrenador IA</div><div style="font-size:0.75rem; color:var(--text-dim); margin-top:3px;">Prepara tu reporte semanal para la IA</div></div>'
         + '<span style="color:var(--text-dim);">' + bIcon('chev', 18) + '</span></div>';
       el.innerHTML = h;
@@ -13135,7 +13154,17 @@ function openEditHistorySetModal(type, idx) {
     }
     // Animaciones al mostrar Inicio: pasos (luces + número), kcal (aro + número); el peso se dibuja con CSS.
     // ---------- Shaker de kcal (Inicio): se llena y el líquido queda a nivel al inclinar el móvil ----------
+    let hmIaObs = null;
     function homeAnimate(el) {
+      // Entrenador IA: el icono se enciende en naranja solo cuando aparece entero por encima del menú
+      try {
+        const ic = el.querySelector('.hm-ia-ic');
+        if (hmIaObs) hmIaObs.disconnect();
+        if (ic && 'IntersectionObserver' in window) {
+          hmIaObs = new IntersectionObserver(es => es.forEach(e => ic.classList.toggle('on', e.isIntersecting && e.intersectionRatio > 0.95)), { rootMargin: '0px 0px -96px 0px', threshold: [0, 0.95, 1] });
+          hmIaObs.observe(ic);
+        }
+      } catch (e) {}
       nuWaterStart(el.querySelector('.hm-glass'));
       const sg = document.getElementById('hm-steps-g');
       if (sg) { const v = +sg.dataset.v, g = +sg.dataset.g; animRun(1600, e => { if (!sg.isConnected) throw 0; sg.innerHTML = gaugeBlock(Math.round(v * e), g, 1); }); }
@@ -13231,6 +13260,8 @@ function openEditHistorySetModal(type, idx) {
         const rg = document.getElementById('fx-b-range'); if (rg) rg.value = f.b;
         const lv = document.getElementById('fx-b-val'); if (lv) lv.textContent = f.b + '%';
         const ck = document.getElementById('chk-fx-anim'); if (ck) ck.checked = f.anim;
+        const vr = document.getElementById('fx-v-range'); if (vr) vr.value = f.v;
+        const vv = document.getElementById('fx-v-val'); if (vv) vv.textContent = f.v + '%';
         return r;
       };
     })();
