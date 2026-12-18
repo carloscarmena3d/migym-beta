@@ -1993,7 +1993,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 36</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 37</p>
     </div>
   </div>
 
@@ -13071,9 +13071,14 @@ function openEditHistorySetModal(type, idx) {
       const dayCol = {};
       list.filter(g => g.date >= weekDays[0] && g.date <= weekDays[6]).forEach(g => {
         if (dayCol[g.date]) return;
-        const r = (db.routines || []).find(x => String(x.id) === String(g.routineId)), d = r && (r.days || []).find(x => String(x.id) === String(g.dayId));
-        dayCol[g.date] = (d && d.color) || 'var(--accent)';
+        const c = getDayColorForWorkout(g);
+        if (c) dayCol[g.date] = c;
       });
+      // Entreno de hoy en marcha: color del día elegido en la sesión
+      if (!dayCol[today] && typeof session !== 'undefined' && session) {
+        const ids = session.dayIds || (session.dayId ? [session.dayId] : []);
+        for (const r of (db.routines || [])) { const d = (r.days || []).find(x => ids.includes(x.id) && x.color); if (d) { dayCol[today] = d.color; break; } }
+      }
       const goalN = routine && routine.days ? routine.days.length : 0;
       let hoy = '';
       const live = session && getSessionLogsCount() > 0;
@@ -13090,7 +13095,7 @@ function openEditHistorySetModal(type, idx) {
       if (!hoy) hoy = '<div class="lbl">Hoy toca</div><div style="color:var(--text-dim); margin:10px 0;">Aún no tienes rutina activa.</div><button class="btn btn-secondary" onclick="navGo(\'gym\')">Ir a Gimnasio</button>';
       function weekHtml() {
         const L = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-        return '<div class="hm-week">' + weekDays.map((iso, i) => '<div' + (trained.has(iso) ? ' onclick="hmOpenDay(\'' + iso + '\')" style="cursor:pointer;"' : '') + '>' + L[i] + '<span class="' + (trained.has(iso) ? 'done' : '') + (iso === today ? ' today' : '') + '"' + (trained.has(iso) ? ' style="--dc:' + dayCol[iso] + ';"' : '') + '>' + parseInt(iso.slice(8)) + '</span></div>').join('') + '</div>';
+        return '<div class="hm-week">' + weekDays.map((iso, i) => '<div' + (trained.has(iso) ? ' onclick="hmOpenDay(\'' + iso + '\')" style="cursor:pointer;"' : '') + '>' + L[i] + '<span class="' + (trained.has(iso) ? 'done' : '') + (iso === today ? ' today' : '') + '"' + (trained.has(iso) ? ' style="--dc:' + (dayCol[iso] || 'var(--accent)') + ';"' : '') + '>' + parseInt(iso.slice(8)) + '</span></div>').join('') + '</div>';
       }
       h += '<div class="card hm-hero">' + hoy + '</div>';
 
