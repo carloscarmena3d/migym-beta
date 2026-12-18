@@ -593,7 +593,7 @@
 
     /* Fondo animado: manchas desenfocadas + líneas orgánicas */
     #fx { position: fixed; left: 0; top: 0; width: 100%; height: var(--fxh, 100lvh); overflow: hidden; z-index: -2; pointer-events: none; opacity: var(--fxb, .65); }
-    #fx .b { position: absolute; border-radius: 50%; filter: blur(50px); animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
+    #fx .b { position: absolute; border-radius: 50%; filter: blur(50px); animation-timing-function: ease-in-out; animation-iteration-count: infinite; will-change: transform; }
     #fx .b1 { width: 250px; height: 220px; right: -60px; top: 70px; background: #ff7a45; opacity: .30; animation-name: fxm1; animation-duration: 20s; }
     #fx .b2 { width: 270px; height: 250px; left: -120px; top: calc(var(--fxh, 100lvh) * .45); background: #3b5fc0; opacity: .34; animation-name: fxm2; animation-duration: 24s; }
     #fx .b3 { width: 210px; height: 190px; right: -40px; top: calc(var(--fxh, 100lvh) * .72); background: #ff7a45; opacity: .20; animation-name: fxm3; animation-duration: 28s; }
@@ -1993,7 +1993,7 @@
         <button class="btn btn-secondary" style="font-size:0.85rem; margin-top:0;" onclick="betaRecopy()">Volver a copiar mis datos reales</button>
       </div>
       <button class="btn btn-secondary" style="margin-bottom:10px; font-size:0.9rem;" onclick="openMergeBilbo()">Unir ejercicio Bilbo con el normal</button>
-      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 37</p>
+      <p style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:4px;">MiGymApp V4.95 · Beta 38</p>
     </div>
   </div>
 
@@ -12887,7 +12887,7 @@ function openEditHistorySetModal(type, idx) {
     // ---------- Fondo animado ----------
     function fxGet() { let s = null; try { s = JSON.parse(localStorage.getItem('gym_fx') || 'null'); } catch (e) {} s = s || {}; return { b: (typeof s.b === 'number') ? s.b : 65, anim: s.anim !== false, v: (typeof s.v === 'number' && s.v >= 25 && s.v <= 300) ? s.v : 100 }; }
     function fxSave(s) { try { localStorage.setItem('gym_fx', JSON.stringify(s)); } catch (e) {} }
-    let fxTimer = null, fxH = 0, fxW = 0;
+    let fxTimer = null, fxRaf = 0, fxR = null, fxRT = 0, fxH = 0, fxW = 0;
     // El fondo tiene un tamaño fijo (el de la pantalla entera) y nunca se encoge: así no se mueve
     // cuando sale el teclado o cambia el alto de la ventana.
     function fxSize() {
@@ -12906,13 +12906,19 @@ function openEditHistorySetModal(type, idx) {
       const w = 2 * Math.PI * t / 30, cx = 410, cy = -30;
       const F = (x, y) => 34 * Math.sin(0.0095 * x + 1.3 * Math.sin(w) + 0.6) * Math.cos(0.0075 * y - w) + 22 * Math.sin(0.006 * (x + y) + 2 * w + 1.1) + 14 * Math.cos(0.013 * y - 0.004 * x + Math.cos(w) * 2.2) + 16 * Math.sin(0.009 * Math.hypot(x - 120, y - 500) - w);
       g.lineWidth = 1.2;
+      // Fluidez: se parte del resultado del fotograma anterior (cambia muy poco), así basta con 2 pasos
+      // por punto en vez de 6 y se puede dibujar a 60 imágenes por segundo.
+      const N = 120, warm = fxR && Math.abs(t - fxRT) < 0.5;
+      if (!warm) fxR = new Float32Array(34 * (N + 1));
+      fxRT = t;
       for (let k = 0; k < 34; k++) {
         const L = 50 + k * 38; g.beginPath();
-        const N = 150;
         for (let a = 0; a <= N; a++) {
-          const th = Math.PI * 0.3 + (Math.PI * 0.95) * a / N; let r = L;
-          for (let it = 0; it < 6; it++) { r = L - F(cx + r * Math.cos(th), cy + r * Math.sin(th)); }
-          const x = cx + r * Math.cos(th), y = cy + r * Math.sin(th);
+          const th = Math.PI * 0.3 + (Math.PI * 0.95) * a / N, ct = Math.cos(th), st = Math.sin(th), ix = k * (N + 1) + a;
+          let r = warm ? fxR[ix] : L;
+          for (let it = 0, n = warm ? 2 : 6; it < n; it++) { r = L - F(cx + r * ct, cy + r * st); }
+          fxR[ix] = r;
+          const x = cx + r * ct, y = cy + r * st;
           if (a) g.lineTo(x, y); else g.moveTo(x, y);
         }
         g.strokeStyle = k % 6 === 4 ? 'rgba(255,138,91,.14)' : 'rgba(255,255,255,.07)'; g.stroke();
@@ -12930,8 +12936,10 @@ function openEditHistorySetModal(type, idx) {
         const d0 = +b.dataset.d0, d = d0 / k;
         b.style.animationDuration = d.toFixed(2) + 's'; b.style.animationDelay = (-((Date.now() / 1000) % d)).toFixed(2) + 's';
       });
-      clearTimeout(fxTimer);
-      const loop = () => { if (!document.hidden) fxDraw(Date.now() / 1000 * k); if (fxGet().anim) fxTimer = setTimeout(loop, 90); };
+      clearTimeout(fxTimer); cancelAnimationFrame(fxRaf);
+      // Dibujo sincronizado con la pantalla (requestAnimationFrame) en vez de cada 90 ms
+      const anim = s.anim;
+      const loop = () => { fxRaf = 0; if (document.hidden) return; fxDraw(Date.now() / 1000 * k); if (anim) fxRaf = requestAnimationFrame(loop); };
       loop();
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) fxApply(); });
